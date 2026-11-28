@@ -35,7 +35,7 @@ public sealed class AdverseEffectAnalyzer : IHypothesisAnalyzer
 
             yield return new Hypothesis
             {
-                Title = $"Adverse effect of {medication.DisplayName}",
+                Title = $"Adverse effect of {medication.Drug}",
                 Kind = HypothesisKind.AdverseEffect,
                 Score = CoverageWeight * context.Coverage(terms) + NaranjoWeight * naranjo.Normalized + (isCommon ? CommonEffectBonus : 0)
                         + RecencyWeight * EvidenceFormatting.Recency(medication.Start, explained[0].Date),

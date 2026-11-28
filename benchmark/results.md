@@ -5,5 +5,5 @@ A guess is correct when it blames every culprit drug of the injected cause. Cell
 
 | Method | Overall | Cascade | Interaction | Burden | UnreportedSubstance |
 |---|---|---|---|---|---|
-| Read Between The Pills (evidence engine) | 57% / 84% | 80% / 100% | 56% / 92% | 52% / 68% | 40% / 76% |
+| Read Between The Pills (evidence engine) | 57% / 86% | 80% / 100% | 56% / 92% | 52% / 68% | 40% / 84% |
 | Baseline: blame the newest drug | 0% / 0% | 0% / 0% | 0% / 0% | 0% / 0% | 0% / 0% |

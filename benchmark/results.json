@@ -7,7 +7,7 @@
       "overall": {
         "cases": 100,
         "top1": 57,
-        "top3": 84
+        "top3": 86
       },
       "byCause": {
         "Cascade": {
@@ -28,7 +28,7 @@
         "UnreportedSubstance": {
           "cases": 25,
           "top1": 10,
-          "top3": 19
+          "top3": 21
         }
       }
     },

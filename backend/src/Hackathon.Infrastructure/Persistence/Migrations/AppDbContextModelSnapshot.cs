@@ -37,10 +37,6 @@ namespace Hackathon.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("chief_complaint");
 
-                    b.Property<string>("ExpectedHiddenCause")
-                        .HasColumnType("text")
-                        .HasColumnName("expected_hidden_cause");
-
                     b.Property<string>("Sex")
                         .IsRequired()
                         .HasColumnType("text")
@@ -293,7 +289,9 @@ namespace Hackathon.Infrastructure.Persistence.Migrations
                             b1.Property<string>("Name")
                                 .IsRequired();
 
-                            b1.Property<string>("ReferenceRange");
+                            b1.Property<decimal?>("ReferenceHigh");
+
+                            b1.Property<decimal?>("ReferenceLow");
 
                             b1.Property<string>("Unit")
                                 .IsRequired();
@@ -319,10 +317,10 @@ namespace Hackathon.Infrastructure.Persistence.Migrations
                             b1.Property<int>("__synthesizedOrdinal")
                                 .ValueGeneratedOnAdd();
 
-                            b1.Property<string>("DisplayName")
-                                .IsRequired();
-
                             b1.Property<string>("Dose");
+
+                            b1.Property<string>("Drug")
+                                .IsRequired();
 
                             b1.Property<string>("DrugId")
                                 .IsRequired();

@@ -37,7 +37,7 @@ public sealed class InteractionAnalyzer : IHypothesisAnalyzer
 
         var together = first.Start > second.Start ? first.Start : second.Start;
         var findings = context.Findings
-            .Where(f => f.Date >= together && first.IsActiveOn(f.Date) && second.IsActiveOn(f.Date))
+            .Where(f => f.Date > together && first.IsActiveOn(f.Date) && second.IsActiveOn(f.Date))
             .Where(f => context.Knowledge.FindSideEffect(first.DrugId, f.Term!) is not null
                         || context.Knowledge.FindSideEffect(second.DrugId, f.Term!) is not null)
             .ToList();
@@ -48,8 +48,8 @@ public sealed class InteractionAnalyzer : IHypothesisAnalyzer
 
         var evidence = new List<EvidenceStep>
         {
-            new($"{first.DisplayName} and {second.DisplayName} taken together since {together:yyyy-MM-dd}", EvidenceSource.Timeline),
-            new($"{level} interaction between {first.DisplayName} and {second.DisplayName}", EvidenceSource.DdInter, $"{first.DrugId}+{second.DrugId}"),
+            new($"{first.Drug} and {second.Drug} taken together since {together:yyyy-MM-dd}", EvidenceSource.Timeline),
+            new($"{level} interaction between {first.Drug} and {second.Drug}", EvidenceSource.DdInter, $"{first.DrugId}+{second.DrugId}"),
         };
         foreach (var finding in findings)
         {
@@ -60,7 +60,7 @@ public sealed class InteractionAnalyzer : IHypothesisAnalyzer
         var terms = findings.Select(f => f.Term!).ToList();
         return new Hypothesis
         {
-            Title = $"Interaction: {first.DisplayName} + {second.DisplayName}",
+            Title = $"Interaction: {first.Drug} + {second.Drug}",
             Kind = HypothesisKind.Interaction,
             Score = (level == InteractionLevel.Major ? MajorInteractionScore : ModerateInteractionScore) + CoverageWeight * context.Coverage(terms)
                     + RecencyWeight * EvidenceFormatting.Recency(together, findings[0].Date),

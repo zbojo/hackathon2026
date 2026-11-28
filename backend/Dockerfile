@@ -16,6 +16,7 @@ COPY --from=build /app/publish .
 COPY data/seed data/seed
 COPY data/curated data/curated
 COPY data/demo-cases data/demo-cases
+ENV Data__Directory=/app/data
 USER $APP_UID
 EXPOSE 8080
 ENTRYPOINT ["dotnet", "Hackathon.Api.dll"]

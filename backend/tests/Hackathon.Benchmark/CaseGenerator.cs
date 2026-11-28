@@ -206,7 +206,7 @@ internal sealed class CaseGenerator(SeedData seed, Random random)
     private static Medication Medication(string drugId, int startDay) => new()
     {
         DrugId = drugId,
-        DisplayName = drugId,
+        Drug = drugId,
         Start = Day0.AddDays(startDay),
     };
 

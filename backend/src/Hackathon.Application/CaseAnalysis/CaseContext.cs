@@ -26,6 +26,13 @@ public sealed class CaseContext
 
     public DateOnly? FirstFindingDate => Findings.Count == 0 ? null : Findings[0].Date;
 
+    /// <summary>
+    /// Diagnoses made once the findings appeared, latest first: the explanations the doctors reached for.
+    /// Earlier diagnoses are background conditions (the reason a drug was started), not leads to test.
+    /// </summary>
+    public IReadOnlyList<ClinicalEvent> WorkingDiagnoses =>
+        Case.Diagnoses.Where(d => FirstFindingDate is not { } onset || d.Date >= onset).OrderByDescending(d => d.Date).ToList();
+
     /// <summary>Share of the case's distinct findings that <paramref name="terms"/> account for.</summary>
     public double Coverage(IEnumerable<string> terms)
     {
@@ -38,9 +45,12 @@ public sealed class CaseContext
         return (double)Findings.Count(f => explained.Contains(f.Term!.ToLowerInvariant())) / Findings.Count;
     }
 
-    /// <summary>Findings dated on or after <paramref name="since"/> that the drug's label lists as side effects.</summary>
+    /// <summary>
+    /// Findings dated after <paramref name="since"/> that the drug's label lists as side effects.
+    /// A drug started on the day of a finding is usually a response to it, not its cause.
+    /// </summary>
     public IReadOnlyList<ClinicalEvent> SideEffectsObserved(string drugId, DateOnly since) =>
-        Findings.Where(f => f.Date >= since && Knowledge.FindSideEffect(drugId, f.Term!) is not null).ToList();
+        Findings.Where(f => f.Date > since && Knowledge.FindSideEffect(drugId, f.Term!) is not null).ToList();
 
     /// <summary>Reported drugs other than <paramref name="drugId"/> whose label also lists any of the terms.</summary>
     public IReadOnlyList<string> OtherDrugsExplaining(string drugId, IEnumerable<string> terms)

@@ -37,7 +37,7 @@ public sealed class AnticholinergicBurdenAnalyzer : IHypothesisAnalyzer
             : context.Findings.Where(f => toxidrome.SymptomNames.Contains(f.Term!, StringComparer.OrdinalIgnoreCase)).Select(f => f.Term!).ToList();
 
         var evidence = contributors
-            .Select(c => new EvidenceStep($"{c.Medication.DisplayName}: anticholinergic burden {c.Burden}", EvidenceSource.AnticholinergicBurdenScale, c.Medication.DrugId))
+            .Select(c => new EvidenceStep($"{c.Medication.Drug}: anticholinergic burden {c.Burden}", EvidenceSource.AnticholinergicBurdenScale, c.Medication.DrugId))
             .ToList();
         evidence.Add(new($"Total anticholinergic burden {total} at symptom onset; {Drug.ClinicallyRelevantAnticholinergicBurden} or more is linked to confusion, falls and higher mortality",
             EvidenceSource.AnticholinergicBurdenScale, "Boustani M et al. Aging Health 2008;4:311-20"));
@@ -48,7 +48,7 @@ public sealed class AnticholinergicBurdenAnalyzer : IHypothesisAnalyzer
 
         yield return new Hypothesis
         {
-            Title = $"Cumulative anticholinergic burden ({total}) from {string.Join(", ", contributors.Select(c => c.Medication.DisplayName))}",
+            Title = $"Cumulative anticholinergic burden ({total}) from {string.Join(", ", contributors.Select(c => c.Medication.Drug))}",
             Kind = HypothesisKind.Burden,
             Score = BaseScore + ExtraPointBonus * Math.Min(total - Drug.ClinicallyRelevantAnticholinergicBurden, MaxRewardedExtraPoints)
                     + CoverageWeight * context.Coverage(typicalFindings)

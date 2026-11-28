@@ -11,14 +11,22 @@ public static class HypothesisRanker
 {
     public const double ConfirmationThreshold = 0.45;
 
+    /// <summary>The rejection reason for a disease hypothesis when a drug cause is confirmed; also used for Junior's diagnosis.</summary>
+    public static string RejectionReason(CaseContext context, Hypothesis confirmed)
+    {
+        var explained = confirmed.ExplainedFindings.Count;
+        return $"\"{confirmed.Title}\" explains {explained} of {context.Findings.Count} findings with sourced evidence; "
+               + "the working diagnosis was made without considering medication as the cause.";
+    }
+
     public static CaseAnalysisResult Rank(CaseContext context, IEnumerable<Hypothesis> drugHypotheses)
     {
         var ranked = drugHypotheses.OrderByDescending(h => h.Score).ToList();
         var confirmed = ranked.FirstOrDefault(h => h.Score >= ConfirmationThreshold);
 
         var judged = ranked.Select(h => Judge(h, confirmed)).ToList();
-        var diseases = context.Case.Diagnoses.Select(d => DiseaseHypothesis(context, d, confirmed)).ToList();
-        var obvious = diseases.FirstOrDefault() ?? DiseaseHypothesis(context, ChiefComplaintAsDiagnosis(context.Case), confirmed);
+        var diseases = context.WorkingDiagnoses.Select(d => DiseaseHypothesis(context, d, confirmed)).ToList();
+        var obvious = new ObviousHypothesis(context.WorkingDiagnoses.FirstOrDefault()?.Description ?? context.Case.ChiefComplaint, Confidence: null, Reasoning: null);
 
         var questions = (confirmed?.QuestionsForPatient ?? [])
             .Concat(judged.Where(h => h.Status == HypothesisStatus.Open).SelectMany(h => h.QuestionsForPatient))
@@ -33,7 +41,11 @@ public static class HypothesisRanker
         };
     }
 
-    private static Hypothesis Judge(Hypothesis hypothesis, Hypothesis? confirmed)
+    /// <summary>Analyzers add weighted bonuses that can pass 1; the score shown to people stays within 0..1.</summary>
+    private static Hypothesis Judge(Hypothesis hypothesis, Hypothesis? confirmed) =>
+        JudgeStatus(hypothesis, confirmed) with { Score = Math.Clamp(hypothesis.Score, 0, 1) };
+
+    private static Hypothesis JudgeStatus(Hypothesis hypothesis, Hypothesis? confirmed)
     {
         if (confirmed is null)
         {
@@ -69,18 +81,4 @@ public static class HypothesisRanker
             ? hypothesis
             : hypothesis with { Status = HypothesisStatus.Rejected, RejectionReason = RejectionReason(context, confirmed) };
     }
-
-    private static string RejectionReason(CaseContext context, Hypothesis confirmed)
-    {
-        var explained = confirmed.ExplainedFindings.Count;
-        return $"\"{confirmed.Title}\" explains {explained} of {context.Findings.Count} findings with sourced evidence; "
-               + "the working diagnosis was made without considering medication as the cause.";
-    }
-
-    private static ClinicalEvent ChiefComplaintAsDiagnosis(PatientCase patientCase) => new()
-    {
-        Date = patientCase.Events.Select(e => e.Date).DefaultIfEmpty().Min(),
-        Type = ClinicalEventType.Diagnosis,
-        Description = patientCase.ChiefComplaint,
-    };
 }

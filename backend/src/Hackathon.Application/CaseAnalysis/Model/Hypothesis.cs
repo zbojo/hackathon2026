@@ -18,4 +18,7 @@ public sealed record Hypothesis
     public required IReadOnlyList<EvidenceStep> Evidence { get; init; }
     public string? RejectionReason { get; init; }
     public IReadOnlyList<string> QuestionsForPatient { get; init; } = [];
+
+    /// <summary>The chain in order for prescribing cascades; null for every other kind.</summary>
+    public IReadOnlyList<CascadeNode>? Cascade { get; init; }
 }

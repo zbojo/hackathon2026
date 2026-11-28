@@ -1,4 +1,5 @@
 using Hackathon.Application.CaseAnalysis.Model;
+using Hackathon.Application.KnowledgeBase;
 using Hackathon.Domain.Cases;
 using Hackathon.Domain.KnowledgeBase;
 
@@ -15,6 +16,9 @@ public sealed class UnreportedSubstanceAnalyzer : IHypothesisAnalyzer
     private const double LabelSupportWeight = 0.25;
     private const double InteractionPartnerBonus = 0.15;
     private const double StableRegimenBonus = 0.15;
+
+    /// <summary>Label support for a substance with no label data at all: missing data is neither for nor against it.</summary>
+    private const double NeutralLabelSupport = 0.5;
 
     public IEnumerable<Hypothesis> Analyze(CaseContext context)
     {
@@ -77,11 +81,11 @@ public sealed class UnreportedSubstanceAnalyzer : IHypothesisAnalyzer
         }
         if (RequiredDrug(context, substance) is { } partner)
         {
-            evidence.Add(new($"The patient takes {partner.DisplayName}, which this substance acts together with", EvidenceSource.Timeline, $"medication:{partner.DrugId}"));
+            evidence.Add(new($"The patient takes {partner.Drug}, which this substance acts together with", EvidenceSource.Timeline, $"medication:{partner.DrugId}"));
         }
 
         evidence.AddRange(interactingDrugs.Select(p =>
-            new EvidenceStep($"{p.Level} interaction between {substance.DisplayName} and {p.Medication.DisplayName}", EvidenceSource.DdInter, $"{substance.SubstanceId}+{p.Medication.DrugId}")));
+            new EvidenceStep($"{p.Level} interaction between {substance.DisplayName} and {p.Medication.Drug}", EvidenceSource.DdInter, $"{substance.SubstanceId}+{p.Medication.DrugId}")));
         evidence.AddRange(labelled.Select(t => EvidenceFormatting.LabelledSideEffect(knowledge, substance.SubstanceId, t)));
         evidence.AddRange(unlistedPrescriptions.Select(p =>
             new EvidenceStep($"A prescription on {p.Date:yyyy-MM-dd} is missing from the medication list: {p.Description}", EvidenceSource.Timeline, $"event:prescription:{p.Date:yyyy-MM-dd}")));
@@ -93,7 +97,7 @@ public sealed class UnreportedSubstanceAnalyzer : IHypothesisAnalyzer
             Kind = HypothesisKind.UnreportedSubstance,
             Score = PatternWeight * context.Coverage(matched)
                     + UnexplainedWeight * unexplained.Count / matched.Count
-                    + LabelSupportWeight * labelled.Count / matched.Count
+                    + LabelSupportWeight * LabelSupport(knowledge, substance, labelled.Count, matched.Count)
                     + (interactingDrugs.Count > 0 ? InteractionPartnerBonus : 0)
                     + (stableRegimen ? StableRegimenBonus : 0),
             SuspectedDrugIds = [substance.SubstanceId],
@@ -102,6 +106,9 @@ public sealed class UnreportedSubstanceAnalyzer : IHypothesisAnalyzer
             QuestionsForPatient = [substance.Question],
         };
     }
+
+    private static double LabelSupport(KnowledgeSnapshot knowledge, UnreportedSubstance substance, int labelled, int matched) =>
+        knowledge.HasLabelData(substance.SubstanceId) ? (double)labelled / matched : NeutralLabelSupport;
 
     /// <summary>A label match only explains a new finding when the drug was started recently; long-stable drugs rarely cause new reactions.</summary>
     private static bool PlausiblyExplainedByRecord(CaseContext context, string term)

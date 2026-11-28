@@ -1,0 +1,51 @@
+{
+  "id": "simvastatin-clarithromycin",
+  "title": "Muscle pain and dark urine in a 69-year-old man",
+  "age": 69,
+  "sex": "male",
+  "chiefComplaint": "Aching, weak legs and dark urine after a chest infection",
+  "medications": [
+    { "drug": "Simvastatin", "drugId": "simvastatin", "dose": "40 mg at night", "start": "2022-03-14", "end": null, "reportedByPatient": true },
+    { "drug": "Clarithromycin", "drugId": "clarithromycin", "dose": "500 mg twice daily", "start": "2026-02-02", "end": "2026-02-08", "reportedByPatient": true },
+    { "drug": "Amoxicillin", "drugId": "amoxicillin", "dose": "1 g three times daily", "start": "2026-02-02", "end": "2026-02-08", "reportedByPatient": true },
+    { "drug": "Metformin", "drugId": "metformin", "dose": "1 g twice daily", "start": "2020-07-01", "end": null, "reportedByPatient": true }
+  ],
+  "events": [
+    { "date": "2026-02-02", "type": "diagnosis", "description": "Community-acquired pneumonia", "term": null },
+    { "date": "2026-02-02", "type": "prescription", "description": "Amoxicillin and clarithromycin started for 7 days", "term": null },
+    { "date": "2026-02-06", "type": "symptom", "description": "Diffuse muscle aches in both thighs", "term": "Myalgia" },
+    { "date": "2026-02-06", "type": "symptom", "description": "Weakness in both thighs", "term": "Muscular weakness" },
+    { "date": "2026-02-07", "type": "symptom", "description": "Dark, cola-coloured urine", "term": "Chromaturia" },
+    { "date": "2026-02-07", "type": "diagnosis", "description": "Suspected post-viral myalgia", "term": null },
+    { "date": "2026-02-07", "type": "lab", "description": "Creatine kinase markedly raised", "term": "Blood creatine phosphokinase increased" },
+    { "date": "2026-02-07", "type": "lab", "description": "Creatinine raised", "term": "Blood creatinine increased" }
+  ],
+  "labs": [
+    { "date": "2026-02-07", "name": "Creatine kinase", "value": 18400, "unit": "U/L", "referenceLow": 39, "referenceHigh": 308 },
+    { "date": "2026-02-07", "name": "Creatinine", "value": 168, "unit": "µmol/L", "referenceLow": 62, "referenceHigh": 106 },
+    { "date": "2026-02-07", "name": "CRP", "value": 22, "unit": "mg/L", "referenceLow": null, "referenceHigh": 5 }
+  ],
+  "expected": {
+    "obviousDiagnosis": "Post-viral myalgia after a chest infection",
+    "hiddenCause": "Rhabdomyolysis from a simvastatin + clarithromycin interaction (CYP3A4 inhibition raises simvastatin exposure)",
+    "kind": "interaction",
+    "culprits": ["Simvastatin", "Clarithromycin"],
+    "rejectedHypotheses": [
+      { "title": "Post-viral myalgia", "reason": "Creatine kinase over 50 times the upper limit with dark urine and rising creatinine is rhabdomyolysis, not simple myalgia; onset four days after clarithromycin." },
+      { "title": "Simvastatin myopathy alone", "reason": "Simvastatin was tolerated for four years; muscle damage started only after the CYP3A4 inhibitor was added." },
+      { "title": "Metformin adverse effect", "reason": "Muscle injury is not a recognised effect of metformin." }
+    ],
+    "questionsForPatient": [
+      "Did you keep taking your cholesterol tablet while on the antibiotics?",
+      "Have you done unusually hard exercise or had a fall recently?"
+    ]
+  },
+  "keyFacts": [
+    { "fact": "Use of clarithromycin with simvastatin at any dose is contraindicated because of the risk of myopathy and rhabdomyolysis.", "sources": ["S1"] },
+    { "fact": "In older adults on a CYP3A4-metabolised statin, co-prescription of clarithromycin or erythromycin was associated with higher risk of hospitalisation with rhabdomyolysis and acute kidney injury compared with azithromycin.", "sources": ["S2"] }
+  ],
+  "sources": [
+    { "id": "S1", "citation": "U.S. Food and Drug Administration. FDA Drug Safety Communication: New restrictions, contraindications, and dose limitations for Zocor (simvastatin) to reduce the risk of muscle injury. 8 June 2011.", "url": "https://www.fda.gov/Drugs/DrugSafety/ucm256581.htm" },
+    { "id": "S2", "citation": "Patel AM, Shariff S, Bailey DG, et al. Statin toxicity from macrolide antibiotic coprescription: a population-based cohort study. Ann Intern Med. 2013;158(12):869-876.", "url": "https://pubmed.ncbi.nlm.nih.gov/23778904/" }
+  ]
+}

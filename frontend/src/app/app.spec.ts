@@ -10,10 +10,17 @@ describe('App', () => {
     }).compileComponents();
   });
 
-  it('should render the app title', async () => {
+  it('should render the product name', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hackathon 2026');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Read Between The Pills');
+  });
+
+  it('should say it is not a medical diagnosis', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('footer')?.textContent).toContain('Not a medical diagnosis');
   });
 });

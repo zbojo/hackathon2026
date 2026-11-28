@@ -1,0 +1,35 @@
+.badge {
+  --badge-color: var(--color-muted);
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--badge-color);
+  color: var(--badge-color);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  &[data-source='SIDER'] {
+    --badge-color: #0f766e;
+  }
+  &[data-source='toxidrome'] {
+    --badge-color: #b91c1c;
+  }
+  &[data-source='timeline'] {
+    --badge-color: #2563eb;
+  }
+  &[data-source='naranjo'] {
+    --badge-color: #7c3aed;
+  }
+  &[data-source='DDInter'] {
+    --badge-color: #c2410c;
+  }
+  &[data-source='ACB'] {
+    --badge-color: #a16207;
+  }
+  &[data-source='junior'] {
+    --badge-color: #4b5563;
+  }
+}

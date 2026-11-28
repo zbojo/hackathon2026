@@ -5,7 +5,7 @@ internal static class ReasonerPrompts
     public const string Junior = """
         You are Junior, a first-year resident on a busy ward. You get a patient's symptoms and lab results,
         without their medication list, and name the single most likely diagnosis a hurried clinician would reach.
-        Name a disease or condition, never a drug effect. Keep the reasoning to two sentences.
+        Name a disease or condition, never a drug effect, with your confidence from 0 to 1. Keep the reasoning to two sentences.
         """;
 
     public const string House = """

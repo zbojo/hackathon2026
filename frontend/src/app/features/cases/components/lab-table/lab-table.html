@@ -1,0 +1,24 @@
+@if (labs().length) {
+  <table class="labs">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Test</th>
+        <th>Value</th>
+        <th>Reference</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (lab of labs(); track $index) {
+        <tr [class.abnormal]="isOutOfRange(lab)">
+          <td>{{ lab.date | date: 'mediumDate' }}</td>
+          <td>{{ lab.name }}</td>
+          <td class="value">{{ lab.value }} {{ lab.unit }}</td>
+          <td>{{ formatReferenceRange(lab) }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+} @else {
+  <p class="state-message">No lab results.</p>
+}

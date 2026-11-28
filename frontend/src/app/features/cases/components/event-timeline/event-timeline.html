@@ -1,0 +1,14 @@
+<ol class="timeline">
+  @for (event of sortedEvents(); track $index) {
+    <li class="event" [attr.data-type]="event.type">
+      <span class="dot" aria-hidden="true"></span>
+      <div class="meta">
+        <time [attr.datetime]="event.date">{{ event.date | date: 'mediumDate' }}</time>
+        <span class="type">{{ event.type }}</span>
+      </div>
+      <p>{{ event.description }}</p>
+    </li>
+  } @empty {
+    <li class="state-message">No events recorded.</li>
+  }
+</ol>

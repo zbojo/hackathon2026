@@ -25,7 +25,7 @@ internal sealed class ClaudeClinicalReasoner(AnthropicClient client, IOptions<Cl
         try
         {
             var junior = await AskAsync<JuniorAnswer>(ReasonerPrompts.Junior, JuniorInput(context), JuniorAnswer.Schema, Effort.Low, cancellationToken);
-            var withJunior = WithJuniorDiagnosis(draft, junior);
+            var withJunior = WithJuniorDiagnosis(context, draft, junior);
             var house = await AskAsync<HouseAnswer>(ReasonerPrompts.House, HouseInput(context, withJunior), HouseAnswer.Schema, Effort.Medium, cancellationToken);
             return WithHouseReview(withJunior, house);
         }
@@ -68,13 +68,13 @@ internal sealed class ClaudeClinicalReasoner(AnthropicClient client, IOptions<Cl
         context.Case.Sex,
         context.Case.ChiefComplaint,
         findings = context.Findings.Select(f => new { date = f.Date, f.Description }),
-        labs = context.Case.Labs.Select(l => new { l.Name, l.Value, l.Unit, l.ReferenceRange }),
+        labs = context.Case.Labs.Select(l => new { l.Name, l.Value, l.Unit, l.ReferenceLow, l.ReferenceHigh }),
     };
 
     private static object HouseInput(CaseContext context, CaseAnalysisResult draft) => new
     {
         patient = new { context.Case.Age, context.Case.Sex, context.Case.ChiefComplaint },
-        reportedMedications = context.Medications.Select(m => new { m.DisplayName, m.Dose, start = m.Start, end = m.End }),
+        reportedMedications = context.Medications.Select(m => new { m.Drug, m.Dose, start = m.Start, end = m.End }),
         timeline = context.Case.Events.OrderBy(e => e.Date).Select(e => new { date = e.Date, type = e.Type.ToString(), e.Description }),
         juniorsDiagnosis = draft.ObviousHypothesis.Title,
         hypotheses = draft.Hypotheses.Select(h => new
@@ -89,14 +89,26 @@ internal sealed class ClaudeClinicalReasoner(AnthropicClient client, IOptions<Cl
         draft.QuestionsForPatient,
     };
 
-    private static CaseAnalysisResult WithJuniorDiagnosis(CaseAnalysisResult draft, JuniorAnswer junior)
+    /// <summary>Junior's diagnosis becomes the obvious hypothesis and joins the board as a disease to be tested.</summary>
+    private static CaseAnalysisResult WithJuniorDiagnosis(CaseContext context, CaseAnalysisResult draft, JuniorAnswer junior)
     {
-        var obvious = draft.ObviousHypothesis with
+        var obvious = new ObviousHypothesis(junior.Diagnosis, Math.Clamp(junior.Confidence, 0, 1), junior.Reasoning);
+        if (draft.Hypotheses.Any(h => string.Equals(h.Title, junior.Diagnosis, StringComparison.OrdinalIgnoreCase)))
+        {
+            return draft with { ObviousHypothesis = obvious };
+        }
+
+        var confirmed = draft.Hypotheses.FirstOrDefault(h => h.Status == HypothesisStatus.Confirmed);
+        var juniorHypothesis = new Hypothesis
         {
             Title = junior.Diagnosis,
-            Evidence = [new EvidenceStep($"Junior's call from symptoms and labs only: {junior.Reasoning}", "junior")],
+            Kind = HypothesisKind.Disease,
+            Status = confirmed is null ? HypothesisStatus.Open : HypothesisStatus.Rejected,
+            Score = 0,
+            RejectionReason = confirmed is null ? null : HypothesisRanker.RejectionReason(context, confirmed),
+            Evidence = [new EvidenceStep($"Junior's call from symptoms and labs only: {junior.Reasoning}", EvidenceSource.Junior)],
         };
-        return draft with { ObviousHypothesis = obvious, Hypotheses = [obvious, .. draft.Hypotheses] };
+        return draft with { ObviousHypothesis = obvious, Hypotheses = [juniorHypothesis, .. draft.Hypotheses] };
     }
 
     private static CaseAnalysisResult WithHouseReview(CaseAnalysisResult draft, HouseAnswer house)
@@ -109,7 +121,6 @@ internal sealed class ClaudeClinicalReasoner(AnthropicClient client, IOptions<Cl
 
         return draft with
         {
-            ObviousHypothesis = Review(draft.ObviousHypothesis),
             Hypotheses = draft.Hypotheses.Select(Review).ToList(),
             Verdict = house.Verdict,
         };

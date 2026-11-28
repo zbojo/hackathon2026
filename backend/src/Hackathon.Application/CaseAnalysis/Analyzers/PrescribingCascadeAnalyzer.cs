@@ -77,16 +77,16 @@ public sealed class PrescribingCascadeAnalyzer : IHypothesisAnalyzer
         var evidence = new List<EvidenceStep>();
         foreach (var link in chain)
         {
-            evidence.Add(new($"{link.Cause.DisplayName} started {link.Cause.Start:yyyy-MM-dd}", EvidenceSource.Timeline, $"medication:{link.Cause.DrugId}"));
+            evidence.Add(new($"{link.Cause.Drug} started {link.Cause.Start:yyyy-MM-dd}", EvidenceSource.Timeline, $"medication:{link.Cause.DrugId}"));
             evidence.Add(EvidenceFormatting.LabelledSideEffect(knowledge, link.Cause.DrugId, link.Trigger.Term!));
             evidence.Add(new($"{link.Trigger.Description} recorded {link.Trigger.Date:yyyy-MM-dd}", EvidenceSource.Timeline, $"event:{link.Trigger.Type}:{link.Trigger.Date:yyyy-MM-dd}"));
-            evidence.Add(new($"{link.Treatment.DisplayName} is indicated for {link.Trigger.Term} and was started {link.Treatment.Start:yyyy-MM-dd} to treat it",
+            evidence.Add(new($"{link.Treatment.Drug} is indicated for {link.Trigger.Term} and was started {link.Treatment.Start:yyyy-MM-dd} to treat it",
                 EvidenceSource.Sider, knowledge.FindCui(link.Trigger.Term!)));
         }
 
         evidence.AddRange(downstream.Select(f => EvidenceFormatting.LabelledSideEffect(knowledge, lastTreatment.DrugId, f.Term!)));
 
-        var path = string.Join(" → ", chain.Select(l => $"{l.Cause.DisplayName} → {l.Trigger.Term}").Append(lastTreatment.DisplayName));
+        var path = string.Join(" → ", chain.Select(l => $"{l.Cause.Drug} → {l.Trigger.Term}").Append(lastTreatment.Drug));
         if (downstream.Count > 0)
         {
             path += $" → {string.Join(", ", downstream.Select(f => f.Term))}";
@@ -103,6 +103,14 @@ public sealed class PrescribingCascadeAnalyzer : IHypothesisAnalyzer
             SuspectedDrugIds = chain.Select(l => l.Cause.DrugId).Append(lastTreatment.DrugId).ToList(),
             ExplainedFindings = explained,
             Evidence = evidence,
+            Cascade = CascadeNodes(chain, lastTreatment, downstream),
         };
     }
+
+    private static List<CascadeNode> CascadeNodes(List<CascadeLink> chain, Medication lastTreatment, List<ClinicalEvent> downstream) =>
+    [
+        .. chain.SelectMany(l => new[] { new CascadeNode(CascadeNodeType.Drug, l.Cause.Drug), new CascadeNode(CascadeNodeType.AdverseEffect, l.Trigger.Term!) }),
+        new CascadeNode(CascadeNodeType.Drug, lastTreatment.Drug),
+        .. downstream.Select(f => new CascadeNode(CascadeNodeType.AdverseEffect, f.Term!)),
+    ];
 }

@@ -42,6 +42,9 @@ public sealed class KnowledgeSnapshot
 
     public IEnumerable<string> IndicationTerms(string drugId) => _indicationTermsByDrug[drugId];
 
+    /// <summary>False for herbs, foods and other substances that have no drug label data at all.</summary>
+    public bool HasLabelData(string drugId) => _effectsByDrug[drugId].Any();
+
     public InteractionLevel? FindInteraction(string drugId, string otherDrugId)
     {
         var key = string.CompareOrdinal(drugId, otherDrugId) < 0 ? (drugId, otherDrugId) : (otherDrugId, drugId);

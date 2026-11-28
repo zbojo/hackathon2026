@@ -1,0 +1,35 @@
+.medications {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.medication {
+  padding: 0.6rem 0.75rem;
+  border-left: 3px solid var(--color-border);
+  margin-bottom: 0.5rem;
+
+  &.unreported {
+    border-left-color: var(--color-warning);
+    background: var(--color-warning-bg);
+  }
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.unreported-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--color-warning);
+}
+
+.details {
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}

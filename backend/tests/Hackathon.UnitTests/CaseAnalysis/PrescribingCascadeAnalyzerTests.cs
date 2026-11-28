@@ -29,6 +29,14 @@ public class PrescribingCascadeAnalyzerTests
         Assert.Equal(["amlodipine", "furosemide"], hypothesis.SuspectedDrugIds);
         Assert.Contains("Hypokalaemia", hypothesis.ExplainedFindings);
         Assert.Contains("amlodipine → Oedema peripheral → furosemide → Hypokalaemia", hypothesis.Title);
+        Assert.Equal(
+            [
+                new CascadeNode(CascadeNodeType.Drug, "amlodipine"),
+                new CascadeNode(CascadeNodeType.AdverseEffect, "Oedema peripheral"),
+                new CascadeNode(CascadeNodeType.Drug, "furosemide"),
+                new CascadeNode(CascadeNodeType.AdverseEffect, "Hypokalaemia"),
+            ],
+            hypothesis.Cascade);
     }
 
     [Fact]

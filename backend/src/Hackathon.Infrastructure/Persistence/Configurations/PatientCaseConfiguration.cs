@@ -15,7 +15,6 @@ internal sealed class PatientCaseConfiguration : IEntityTypeConfiguration<Patien
         builder.Property(c => c.Age).HasColumnName("age");
         builder.Property(c => c.Sex).HasColumnName("sex");
         builder.Property(c => c.ChiefComplaint).HasColumnName("chief_complaint");
-        builder.Property(c => c.ExpectedHiddenCause).HasColumnName("expected_hidden_cause");
         builder.Ignore(c => c.ReportedMedications);
         builder.Ignore(c => c.Findings);
         builder.Ignore(c => c.Diagnoses);

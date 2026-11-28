@@ -3,7 +3,9 @@ namespace Hackathon.Domain.Cases;
 public sealed record Medication
 {
     public required string DrugId { get; init; }
-    public required string DisplayName { get; init; }
+
+    /// <summary>The drug as written in the record, for example "Atropine 1% eye drops".</summary>
+    public required string Drug { get; init; }
     public string? Dose { get; init; }
     public required DateOnly Start { get; init; }
     public DateOnly? End { get; init; }

@@ -15,7 +15,7 @@ internal sealed class TestCase
         _medications.Add(new Medication
         {
             DrugId = drugId,
-            DisplayName = drugId,
+            Drug = drugId,
             Start = Day0.AddDays(startDay),
             End = endDay is null ? null : Day0.AddDays(endDay.Value),
             ReportedByPatient = reported,

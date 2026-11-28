@@ -1,0 +1,22 @@
+<div class="board">
+  <div class="board-title">Differential diagnosis</div>
+
+  <div class="junior" [class.overturned]="obviousOverturned()">
+    <span class="speaker">Junior says</span>
+    <span class="obvious">
+      {{ obviousHypothesis().title }}
+      @if (obviousHypothesis().confidence; as confidence) {
+        <small>({{ confidence | percent }})</small>
+      }
+    </span>
+    @if (obviousOverturned()) {
+      <span class="house-verdict">House: "Wrong. Read the medication list."</span>
+    }
+  </div>
+
+  <ol class="hypotheses">
+    @for (hypothesis of visibleHypotheses(); track hypothesis.title) {
+      <li><app-hypothesis-note [hypothesis]="hypothesis" /></li>
+    }
+  </ol>
+</div>

@@ -1,0 +1,13 @@
+<ol class="chain">
+  @for (evidence of hypothesis().evidence; track $index) {
+    <li class="step">
+      <span class="number">{{ $index + 1 }}</span>
+      <span class="text">{{ evidence.step }}</span>
+      <app-source-badge [source]="evidence.source" [reference]="evidence.reference" />
+    </li>
+  }
+  <li class="step conclusion">
+    <span class="number">⇒</span>
+    <span class="text">{{ hypothesis().title }}</span>
+  </li>
+</ol>

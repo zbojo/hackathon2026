@@ -14,7 +14,7 @@ internal static class EvidenceFormatting
     }
 
     public static EvidenceStep MedicationStarted(Medication medication, DateOnly firstFinding) =>
-        new($"{medication.DisplayName} started {medication.Start:yyyy-MM-dd}, {DaysBetween(medication.Start, firstFinding)} days before the first related finding",
+        new($"{medication.Drug} started {medication.Start:yyyy-MM-dd}, {DaysBetween(medication.Start, firstFinding)} days before the first related finding",
             EvidenceSource.Timeline, $"medication:{medication.DrugId}:{medication.Start:yyyy-MM-dd}");
 
     public static int DaysBetween(DateOnly from, DateOnly to) => to.DayNumber - from.DayNumber;

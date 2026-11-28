@@ -9,4 +9,5 @@ public static class EvidenceSource
     public const string Naranjo = "naranjo";
     public const string AnticholinergicBurdenScale = "ACB";
     public const string Toxidrome = "toxidrome";
+    public const string Junior = "junior";
 }

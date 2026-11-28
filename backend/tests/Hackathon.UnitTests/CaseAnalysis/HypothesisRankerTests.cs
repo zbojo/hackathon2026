@@ -22,9 +22,24 @@ public class HypothesisRankerTests
         var result = HypothesisRanker.Rank(context, [DrugHypothesis("weak", 0.5, "Tachycardia"), DrugHypothesis("strong", 0.8, "Tachycardia")]);
 
         Assert.Equal("Viral infection", result.ObviousHypothesis.Title);
-        Assert.Equal(HypothesisStatus.Rejected, result.ObviousHypothesis.Status);
+        Assert.Equal(HypothesisStatus.Rejected, result.Hypotheses.Single(h => h.Title == "Viral infection").Status);
         Assert.Equal(HypothesisStatus.Confirmed, result.Hypotheses.Single(h => h.Title == "strong").Status);
         Assert.Equal(HypothesisStatus.Rejected, result.Hypotheses.Single(h => h.Title == "weak").Status);
+    }
+
+    [Fact]
+    public void DiagnosisMadeBeforeTheFindings_IsBackgroundNotALead()
+    {
+        var context = new TestCase()
+            .Diagnosis("Hypertension", 0)
+            .Symptom("Tachycardia", 20)
+            .Diagnosis("Heart failure", 21)
+            .With(new TestKnowledge().Build());
+
+        var result = HypothesisRanker.Rank(context, [DrugHypothesis("strong", 0.8, "Tachycardia")]);
+
+        Assert.Equal("Heart failure", result.ObviousHypothesis.Title);
+        Assert.DoesNotContain(result.Hypotheses, h => h.Title == "Hypertension");
     }
 
     [Fact]

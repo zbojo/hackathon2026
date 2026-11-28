@@ -1,0 +1,9 @@
+@if (questions().length) {
+  <ul class="questions">
+    @for (question of questions(); track $index) {
+      <li>{{ question }}</li>
+    }
+  </ul>
+} @else {
+  <p class="state-message">No follow-up questions.</p>
+}
