@@ -27,12 +27,19 @@ step "PostgreSQL server $AZ_PG_SERVER (takes 5-10 minutes)"
 if az postgres flexible-server show -g "$AZ_RESOURCE_GROUP" -n "$AZ_PG_SERVER" -o none 2>/dev/null; then
   echo "already exists"
 else
-  # 0.0.0.0 allows connections from Azure services only, which includes Container Apps.
+  # The firewall rule is added in its own step: adding it during create can hang the CLI.
   az postgres flexible-server create \
     -g "$AZ_RESOURCE_GROUP" -n "$AZ_PG_SERVER" -l "$AZ_LOCATION" \
     --tier Burstable --sku-name Standard_B1ms --storage-size 32 --version 17 \
     --admin-user "$AZ_PG_ADMIN" --admin-password "$AZ_PG_PASSWORD" \
-    --public-access 0.0.0.0 --yes -o none
+    --public-access None --yes -o none
+fi
+
+step "Firewall: allow Azure services (Container Apps) to reach PostgreSQL"
+# The 0.0.0.0 - 0.0.0.0 range is Azure's special value for "any Azure service", not the whole internet.
+if ! az postgres flexible-server firewall-rule show -g "$AZ_RESOURCE_GROUP" -s "$AZ_PG_SERVER" -n allow-azure-services -o none 2>/dev/null; then
+  az postgres flexible-server firewall-rule create -g "$AZ_RESOURCE_GROUP" -s "$AZ_PG_SERVER" \
+    -n allow-azure-services --start-ip-address 0.0.0.0 --end-ip-address 0.0.0.0 -o none
 fi
 
 step "Database $AZ_PG_DATABASE"
