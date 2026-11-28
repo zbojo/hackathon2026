@@ -90,13 +90,18 @@ if [ -z "$APP_ID" ]; then
   APP_ID=$(az ad app create --display-name "github-hackathon2026" --query appId -o tsv)
 fi
 az ad sp show --id "$APP_ID" -o none 2>/dev/null || az ad sp create --id "$APP_ID" -o none
-if ! az ad app federated-credential list --id "$APP_ID" --query "[?name=='github-main']" -o tsv | grep -q .; then
-  az ad app federated-credential create --id "$APP_ID" --parameters "{
-    \"name\": \"github-main\",
-    \"issuer\": \"https://token.actions.githubusercontent.com\",
-    \"subject\": \"repo:$GITHUB_REPO:ref:refs/heads/main\",
-    \"audiences\": [\"api://AzureADTokenExchange\"]
-  }" -o none
+# GitHub puts numeric owner and repo IDs into the OIDC subject: repo:<owner>@<ownerId>/<repo>@<repoId>:ref:...
+OIDC_SUBJECT=$(gh api "repos/$GITHUB_REPO" --jq '"repo:\(.owner.login)@\(.owner.id)/\(.name)@\(.id):ref:refs/heads/main"')
+CREDENTIAL="{
+  \"name\": \"github-main\",
+  \"issuer\": \"https://token.actions.githubusercontent.com\",
+  \"subject\": \"$OIDC_SUBJECT\",
+  \"audiences\": [\"api://AzureADTokenExchange\"]
+}"
+if az ad app federated-credential list --id "$APP_ID" --query "[?name=='github-main']" -o tsv | grep -q .; then
+  az ad app federated-credential update --id "$APP_ID" --federated-credential-id github-main --parameters "$CREDENTIAL" -o none
+else
+  az ad app federated-credential create --id "$APP_ID" --parameters "$CREDENTIAL" -o none
 fi
 az role assignment create --assignee "$APP_ID" --role Contributor \
   --scope "/subscriptions/$SUBSCRIPTION_ID/resourceGroups/$AZ_RESOURCE_GROUP" -o none 2>/dev/null || true
