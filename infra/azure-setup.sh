@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# Creates the Azure resources for the app and connects GitHub Actions to Azure.
+# Names and the DB password come from .azure.local.env in the repo root (never committed).
+# Safe to re-run: existing resources are kept and only their settings are re-applied.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+set -a
+. ./.azure.local.env
+set +a
+
+GITHUB_REPO="zbojo/hackathon2026"
+API_APP="ca-hackathon2026-api"
+WEB_APP="ca-hackathon2026-web"
+# Temporary image so the apps can exist before CI pushes the real ones.
+PLACEHOLDER_IMAGE="mcr.microsoft.com/k8se/quickstart:latest"
+
+step() { printf '\n==> %s\n' "$1"; }
+
+step "Azure CLI extension for Container Apps"
+az extension add --name containerapp --upgrade --yes --only-show-errors
+
+step "Resource group $AZ_RESOURCE_GROUP ($AZ_LOCATION)"
+az group create -n "$AZ_RESOURCE_GROUP" -l "$AZ_LOCATION" -o none
+
+step "PostgreSQL server $AZ_PG_SERVER (takes 5-10 minutes)"
+if az postgres flexible-server show -g "$AZ_RESOURCE_GROUP" -n "$AZ_PG_SERVER" -o none 2>/dev/null; then
+  echo "already exists"
+else
+  # 0.0.0.0 allows connections from Azure services only, which includes Container Apps.
+  az postgres flexible-server create \
+    -g "$AZ_RESOURCE_GROUP" -n "$AZ_PG_SERVER" -l "$AZ_LOCATION" \
+    --tier Burstable --sku-name Standard_B1ms --storage-size 32 --version 17 \
+    --admin-user "$AZ_PG_ADMIN" --admin-password "$AZ_PG_PASSWORD" \
+    --database-name "$AZ_PG_DATABASE" --public-access 0.0.0.0 \
+    --high-availability Disabled --yes -o none
+fi
+PG_HOST=$(az postgres flexible-server show -g "$AZ_RESOURCE_GROUP" -n "$AZ_PG_SERVER" --query fullyQualifiedDomainName -o tsv)
+DB_CONNECTION="Host=$PG_HOST;Port=5432;Database=$AZ_PG_DATABASE;Username=$AZ_PG_ADMIN;Password=$AZ_PG_PASSWORD;SSL Mode=Require"
+
+step "Container Apps environment $AZ_CAE"
+if ! az containerapp env show -g "$AZ_RESOURCE_GROUP" -n "$AZ_CAE" -o none 2>/dev/null; then
+  az containerapp env create -g "$AZ_RESOURCE_GROUP" -n "$AZ_CAE" -l "$AZ_LOCATION" -o none
+fi
+
+step "API app $API_APP (internal only, reachable from the web app)"
+if ! az containerapp show -g "$AZ_RESOURCE_GROUP" -n "$API_APP" -o none 2>/dev/null; then
+  az containerapp create -g "$AZ_RESOURCE_GROUP" -n "$API_APP" --environment "$AZ_CAE" \
+    --image "$PLACEHOLDER_IMAGE" --ingress internal --target-port 8080 --allow-insecure \
+    --min-replicas 0 --max-replicas 1 --cpu 0.25 --memory 0.5Gi -o none
+fi
+az containerapp secret set -g "$AZ_RESOURCE_GROUP" -n "$API_APP" \
+  --secrets "db-connection=$DB_CONNECTION" -o none
+az containerapp update -g "$AZ_RESOURCE_GROUP" -n "$API_APP" \
+  --set-env-vars "ASPNETCORE_ENVIRONMENT=Production" "ConnectionStrings__Database=secretref:db-connection" -o none
+
+step "Web app $WEB_APP (public)"
+if ! az containerapp show -g "$AZ_RESOURCE_GROUP" -n "$WEB_APP" -o none 2>/dev/null; then
+  az containerapp create -g "$AZ_RESOURCE_GROUP" -n "$WEB_APP" --environment "$AZ_CAE" \
+    --image "$PLACEHOLDER_IMAGE" --ingress external --target-port 80 \
+    --min-replicas 0 --max-replicas 1 --cpu 0.25 --memory 0.5Gi -o none
+fi
+az containerapp update -g "$AZ_RESOURCE_GROUP" -n "$WEB_APP" \
+  --set-env-vars "API_URL=http://$API_APP" -o none
+
+step "GitHub Actions login to Azure (OIDC, no stored passwords)"
+SUBSCRIPTION_ID=$(az account show --query id -o tsv)
+TENANT_ID=$(az account show --query tenantId -o tsv)
+APP_ID=$(az ad app list --display-name "github-hackathon2026" --query "[0].appId" -o tsv)
+if [ -z "$APP_ID" ]; then
+  APP_ID=$(az ad app create --display-name "github-hackathon2026" --query appId -o tsv)
+fi
+az ad sp show --id "$APP_ID" -o none 2>/dev/null || az ad sp create --id "$APP_ID" -o none
+if ! az ad app federated-credential list --id "$APP_ID" --query "[?name=='github-main']" -o tsv | grep -q .; then
+  az ad app federated-credential create --id "$APP_ID" --parameters "{
+    \"name\": \"github-main\",
+    \"issuer\": \"https://token.actions.githubusercontent.com\",
+    \"subject\": \"repo:$GITHUB_REPO:ref:refs/heads/main\",
+    \"audiences\": [\"api://AzureADTokenExchange\"]
+  }" -o none
+fi
+az role assignment create --assignee "$APP_ID" --role Contributor \
+  --scope "/subscriptions/$SUBSCRIPTION_ID/resourceGroups/$AZ_RESOURCE_GROUP" -o none 2>/dev/null || true
+
+step "GitHub repository secrets"
+gh secret set AZURE_CLIENT_ID --repo "$GITHUB_REPO" --body "$APP_ID"
+gh secret set AZURE_TENANT_ID --repo "$GITHUB_REPO" --body "$TENANT_ID"
+gh secret set AZURE_SUBSCRIPTION_ID --repo "$GITHUB_REPO" --body "$SUBSCRIPTION_ID"
+
+WEB_URL=$(az containerapp show -g "$AZ_RESOURCE_GROUP" -n "$WEB_APP" --query properties.configuration.ingress.fqdn -o tsv)
+step "Done. Public URL: https://$WEB_URL"

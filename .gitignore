@@ -16,3 +16,6 @@ dist/
 # IDE / OS
 .idea/
 .DS_Store
+
+# Azure secrets (local only)
+.azure.local.env

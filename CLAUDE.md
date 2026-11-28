@@ -22,7 +22,17 @@ frontend/                        Angular app (project name `web`)
     features/<feature>/          one folder per feature, lazy loaded from app.routes.ts
 docker-compose.yml               db + api + web
 .env.example                     copy to .env; ports and DB credentials
+infra/azure-setup.sh             creates the Azure resources; reads .azure.local.env (not committed)
+.github/workflows/               ci.yml: build + test; deploy.yml: push to main → Azure
 ```
+
+## Deployment
+
+Azure for Students, region `polandcentral` (the subscription only allows francecentral, italynorth, germanywestcentral, denmarkeast, polandcentral).
+
+- Azure Container Apps: `ca-hackathon2026-web` (public, nginx), `ca-hackathon2026-api` (internal only; nginx forwards `/api` to it via the `API_URL` env var).
+- Azure Database for PostgreSQL Flexible Server, B1ms, in `rg-hackathon2026`. The connection string is a Container App secret.
+- Images go to `ghcr.io/zbojo/hackathon2026-api` and `-web`. `deploy.yml` builds them on every push to `main` and logs in to Azure with OIDC.
 
 ## Architecture rules
 
