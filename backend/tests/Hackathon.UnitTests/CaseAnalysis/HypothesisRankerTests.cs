@@ -43,6 +43,18 @@ public class HypothesisRankerTests
     }
 
     [Fact]
+    public void ContributingFactor_StaysOpenAndKeepsItsQuestion()
+    {
+        var context = new TestCase().Symptom("Hypokalaemia", 2).With(new TestKnowledge().Build());
+        var contributor = DrugHypothesis("liquorice", 0.3, "Hypokalaemia") with { IsContributingFactor = true, QuestionsForPatient = ["Liquorice?"] };
+
+        var result = HypothesisRanker.Rank(context, [DrugHypothesis("furosemide", 0.8, "Hypokalaemia"), contributor]);
+
+        Assert.Equal(HypothesisStatus.Open, result.Hypotheses.Single(h => h.Title == "liquorice").Status);
+        Assert.Contains("Liquorice?", result.QuestionsForPatient);
+    }
+
+    [Fact]
     public void NothingAboveThreshold_LeavesEverythingOpen()
     {
         var context = new TestCase().Symptom("Tachycardia", 2).Diagnosis("Viral infection", 3).With(new TestKnowledge().Build());

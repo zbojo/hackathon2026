@@ -12,6 +12,7 @@ const rejected: Hypothesis = {
   suspectedDrugIds: [],
   explainedFindings: [],
   questionsForPatient: [],
+  isContributingFactor: false,
   cascade: null,
 };
 

@@ -17,6 +17,7 @@ function hypothesis(
     suspectedDrugIds: [],
     explainedFindings: [],
     questionsForPatient: [],
+    isContributingFactor: false,
     cascade: null,
   };
 }
@@ -75,6 +76,20 @@ describe('selectForBoard', () => {
     ]);
 
     expect(selected.map((h) => h.title)).toEqual(['heart failure', 'cascade']);
+  });
+
+  it('prefers open ideas that come with a question for the patient', () => {
+    const asks = {
+      ...hypothesis('liquorice', 'open', 0.3, 'unreportedSubstance'),
+      questionsForPatient: ['Liquorice?'],
+    };
+    const selected = selectForBoard([
+      hypothesis('a', 'open', 0.9, 'adverseEffect'),
+      hypothesis('b', 'open', 0.8, 'adverseEffect'),
+      asks,
+    ]);
+
+    expect(selected.map((h) => h.title)).toEqual(['a', 'liquorice']);
   });
 
   it('keeps only the four strongest rejected drug ideas', () => {

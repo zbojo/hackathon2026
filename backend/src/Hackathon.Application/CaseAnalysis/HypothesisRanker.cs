@@ -17,7 +17,7 @@ public static class HypothesisRanker
     public static CaseAnalysisResult Rank(CaseContext context, IEnumerable<Hypothesis> drugHypotheses)
     {
         var ranked = Normalize(drugHypotheses.OrderByDescending(h => h.Score).ToList());
-        var confirmed = ranked.FirstOrDefault(h => h.Score >= ConfirmationThreshold);
+        var confirmed = ranked.FirstOrDefault(h => h.Score >= ConfirmationThreshold && !h.IsContributingFactor);
 
         var judged = ranked.Select(h => Judge(context, h, confirmed)).ToList();
         var diseases = context.WorkingDiagnoses.Select(d => DiseaseHypothesis(context, d, confirmed)).ToList();
@@ -56,6 +56,11 @@ public static class HypothesisRanker
         if (ReferenceEquals(hypothesis, confirmed))
         {
             return hypothesis with { Status = HypothesisStatus.Confirmed };
+        }
+
+        if (hypothesis.IsContributingFactor)
+        {
+            return hypothesis;
         }
 
         var addsNothing = hypothesis.ExplainedFindings.All(f => confirmed.ExplainedFindings.Contains(f, StringComparer.OrdinalIgnoreCase));

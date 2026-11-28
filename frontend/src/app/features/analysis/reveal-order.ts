@@ -24,12 +24,13 @@ const MAX_OPEN_ON_BOARD = 2;
 
 /**
  * Keeps the board readable: every disease the doctors considered, the confirmed cause,
- * and only the strongest of the other drug ideas.
+ * and only the strongest of the other drug ideas, preferring those that come with a question for the patient.
  */
 export function selectForBoard(hypotheses: readonly Hypothesis[]): Hypothesis[] {
+  const asksThePatient = (h: Hypothesis) => (h.questionsForPatient.length > 0 ? 1 : 0);
   const drugIdeas = hypotheses
     .filter((h) => h.kind !== 'disease' && h.status !== 'confirmed' && h.score >= MIN_BOARD_SCORE)
-    .sort((a, b) => b.score - a.score);
+    .sort((a, b) => asksThePatient(b) - asksThePatient(a) || b.score - a.score);
   const strongest = (status: HypothesisStatus, limit: number) =>
     drugIdeas.filter((h) => h.status === status).slice(0, limit);
 
