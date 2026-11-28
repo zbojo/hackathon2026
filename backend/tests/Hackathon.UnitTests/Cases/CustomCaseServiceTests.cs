@@ -98,8 +98,8 @@ public class CustomCaseServiceTests
     {
         public List<PatientCase> Cases { get; } = [];
 
-        public Task<IReadOnlyList<PatientCase>> ListAsync(CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyList<PatientCase>>(Cases);
+        public Task<IReadOnlyList<PatientCase>> ListAsync(IReadOnlyCollection<string> customCaseIds, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<PatientCase>>(Cases.Where(c => !c.IsCustom || customCaseIds.Contains(c.Id)).ToList());
 
         public Task<PatientCase?> FindAsync(string id, CancellationToken cancellationToken) =>
             Task.FromResult(Cases.FirstOrDefault(c => c.Id == id));

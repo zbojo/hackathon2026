@@ -9,8 +9,8 @@ public static class CaseEndpoints
     {
         var cases = api.MapGroup("/cases");
 
-        cases.MapGet("/", async (ICaseRepository repository, CancellationToken ct) =>
-            (await repository.ListAsync(ct)).Select(CaseSummary.From));
+        cases.MapGet("/", async (string? ids, ICaseRepository repository, CancellationToken ct) =>
+            (await repository.ListAsync(CustomCaseIds(ids), ct)).Select(CaseSummary.From));
 
         cases.MapGet("/{id}", async (string id, ICaseRepository repository, CancellationToken ct) =>
             await repository.FindAsync(id, ct) is { } patientCase
@@ -43,6 +43,14 @@ public static class CaseEndpoints
 
         return api;
     }
+
+    /// <summary>Bounds the comma-separated id list so a long query cannot turn into an expensive lookup.</summary>
+    private const int MaxListedCustomCases = 100;
+
+    private static string[] CustomCaseIds(string? ids) =>
+        (ids ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Take(MaxListedCustomCases)
+            .ToArray();
 
     private static IResult CaseNotFound(string id) =>
         Results.Problem(statusCode: StatusCodes.Status404NotFound, title: $"Case '{id}' not found");

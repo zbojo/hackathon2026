@@ -1,10 +1,15 @@
 import { Hypothesis, HypothesisStatus } from '../../core/models/case-analysis';
-import { findConfirmed, orderForReveal } from './reveal-order';
+import { findConfirmed, orderForReveal, selectForBoard } from './reveal-order';
 
-function hypothesis(title: string, status: HypothesisStatus, score: number): Hypothesis {
+function hypothesis(
+  title: string,
+  status: HypothesisStatus,
+  score: number,
+  kind: Hypothesis['kind'] = 'disease',
+): Hypothesis {
   return {
     title,
-    kind: 'disease',
+    kind,
     status,
     score,
     rejectionReason: null,
@@ -12,6 +17,7 @@ function hypothesis(title: string, status: HypothesisStatus, score: number): Hyp
     suspectedDrugIds: [],
     explainedFindings: [],
     questionsForPatient: [],
+    isContributingFactor: false,
     cascade: null,
   };
 }
@@ -58,5 +64,41 @@ describe('findConfirmed', () => {
 
   it('returns null when nothing is confirmed', () => {
     expect(findConfirmed([hypothesis('open', 'open', 0.4)])).toBeNull();
+  });
+});
+
+describe('selectForBoard', () => {
+  it('keeps diseases and the confirmed cause, and drops weak drug ideas', () => {
+    const selected = selectForBoard([
+      hypothesis('heart failure', 'rejected', 0, 'disease'),
+      hypothesis('cascade', 'confirmed', 0.9, 'cascade'),
+      hypothesis('weak', 'rejected', 0.1, 'adverseEffect'),
+    ]);
+
+    expect(selected.map((h) => h.title)).toEqual(['heart failure', 'cascade']);
+  });
+
+  it('prefers open ideas that come with a question for the patient', () => {
+    const asks = {
+      ...hypothesis('liquorice', 'open', 0.3, 'unreportedSubstance'),
+      questionsForPatient: ['Liquorice?'],
+    };
+    const selected = selectForBoard([
+      hypothesis('a', 'open', 0.9, 'adverseEffect'),
+      hypothesis('b', 'open', 0.8, 'adverseEffect'),
+      asks,
+    ]);
+
+    expect(selected.map((h) => h.title)).toEqual(['a', 'liquorice']);
+  });
+
+  it('keeps only the four strongest rejected drug ideas', () => {
+    const rejected = [0.9, 0.8, 0.7, 0.6, 0.5].map((score) =>
+      hypothesis(`r${score}`, 'rejected', score, 'adverseEffect'),
+    );
+
+    const selected = selectForBoard(rejected);
+
+    expect(selected.map((h) => h.title)).toEqual(['r0.9', 'r0.8', 'r0.7', 'r0.6']);
   });
 });

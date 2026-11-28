@@ -30,6 +30,8 @@ export interface Hypothesis {
   evidence: EvidenceStep[];
   rejectionReason: string | null;
   questionsForPatient: string[];
+  /** May add to the confirmed cause rather than replace it; stays open so the doctor asks about it. */
+  isContributingFactor: boolean;
   cascade: CascadeNode[] | null;
 }
 

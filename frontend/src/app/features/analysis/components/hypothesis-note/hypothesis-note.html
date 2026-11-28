@@ -1,5 +1,10 @@
 <div class="note" [attr.data-status]="hypothesis().status">
-  <span class="kind">{{ kindLabel() }} · {{ hypothesis().score | percent }}</span>
+  <span class="kind">
+    {{ kindLabel() }}
+    @if (hypothesis().kind !== 'disease') {
+      · evidence {{ hypothesis().score | percent }}
+    }
+  </span>
   <span class="title">
     {{ hypothesis().title }}
     @if (hypothesis().status === 'rejected') {
@@ -12,6 +17,12 @@
     <span class="reason">✗ {{ reason }}</span>
   }
   @if (hypothesis().status === 'open') {
-    <span class="open-label">? still open, ask the patient</span>
+    <span class="open-label">
+      @if (hypothesis().questionsForPatient.length > 0) {
+        ? still open, ask the patient
+      } @else {
+        ? still possible, not ruled out
+      }
+    </span>
   }
 </div>
