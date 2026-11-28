@@ -70,7 +70,7 @@ az containerapp update -g "$AZ_RESOURCE_GROUP" -n "$WEB_APP" \
 step "GitHub Actions login to Azure (OIDC, no stored passwords)"
 SUBSCRIPTION_ID=$(az account show --query id -o tsv)
 TENANT_ID=$(az account show --query tenantId -o tsv)
-APP_ID=$(az ad app list --display-name "github-hackathon2026" --query "[0].appId" -o tsv)
+APP_ID=$(az ad app list --display-name "github-hackathon2026" --query "[?displayName=='github-hackathon2026'].appId | [0]" -o tsv)
 if [ -z "$APP_ID" ]; then
   APP_ID=$(az ad app create --display-name "github-hackathon2026" --query appId -o tsv)
 fi
