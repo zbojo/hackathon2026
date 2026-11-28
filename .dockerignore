@@ -1,0 +1,10 @@
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/.angular
+.git
+.env
+.azure.local.env
+data/raw
+backend/tests

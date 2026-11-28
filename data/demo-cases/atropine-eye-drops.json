@@ -1,0 +1,28 @@
+{
+  "id": "atropine-eye-drops",
+  "title": "Racing heart and blurred vision after an eye check",
+  "age": 67,
+  "sex": "female",
+  "chiefComplaint": "Sudden racing heart, blurred vision and confusion",
+  "expectedHiddenCause": "atropine",
+  "medications": [
+    { "drugId": "amlodipine", "displayName": "Amlodipine", "dose": "5 mg daily", "start": "2025-06-01" },
+    { "drugId": "metformin", "displayName": "Metformin", "dose": "1000 mg twice daily", "start": "2024-02-15" },
+    { "drugId": "atropine", "displayName": "Atropine 1% eye drops", "dose": "1 drop three times daily", "start": "2026-03-02", "reportedByPatient": false }
+  ],
+  "events": [
+    { "date": "2026-03-02", "type": "prescription", "description": "Ophthalmologist prescribes dilating eye drops after an eye examination" },
+    { "date": "2026-03-04", "type": "symptom", "description": "Racing heart (HR 128)", "term": "Tachycardia" },
+    { "date": "2026-03-04", "type": "symptom", "description": "Blurred vision", "term": "Vision blurred" },
+    { "date": "2026-03-04", "type": "symptom", "description": "Wide pupils", "term": "Mydriasis" },
+    { "date": "2026-03-04", "type": "symptom", "description": "Temperature 38.4 °C", "term": "Body temperature increased" },
+    { "date": "2026-03-04", "type": "symptom", "description": "Flushed, dry skin", "term": "Dry skin" },
+    { "date": "2026-03-05", "type": "symptom", "description": "Confused, disoriented", "term": "Confusional state" },
+    { "date": "2026-03-05", "type": "diagnosis", "description": "Viral infection" },
+    { "date": "2026-03-05", "type": "diagnosis", "description": "Acute cardiac arrhythmia" }
+  ],
+  "labs": [
+    { "date": "2026-03-05", "name": "CRP", "value": 6, "unit": "mg/L", "referenceRange": "< 5" },
+    { "date": "2026-03-05", "name": "Troponin T", "value": 9, "unit": "ng/L", "referenceRange": "< 14" }
+  ]
+}

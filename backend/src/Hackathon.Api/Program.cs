@@ -1,5 +1,6 @@
 using Hackathon.Application;
 using Hackathon.Infrastructure;
+using Hackathon.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,6 +25,8 @@ if (app.Environment.IsDevelopment())
 app.UseCors(FrontendCorsPolicy);
 
 app.MapHealthChecks("/health");
+
+await app.Services.InitializeDatabaseAsync(app.Lifetime.ApplicationStopping);
 
 var api = app.MapGroup("/api");
 api.MapGet("/ping", () => Results.Ok(new { message = "pong" }));
