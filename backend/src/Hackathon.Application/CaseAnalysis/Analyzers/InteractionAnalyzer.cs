@@ -27,6 +27,18 @@ public sealed class InteractionAnalyzer : IHypothesisAnalyzer
         }
     }
 
+    /// <summary>The toxidrome the findings after <paramref name="since"/> add up to, which names what the interaction caused.</summary>
+    private static Toxidrome? MatchingToxidrome(CaseContext context, DateOnly since)
+    {
+        var terms = context.Findings.Where(f => f.Date > since).Select(f => f.Term!).ToList();
+        return context.Knowledge.Toxidromes
+            .Select(t => (Toxidrome: t, Matches: terms.Count(term => t.SymptomNames.Contains(term, StringComparer.OrdinalIgnoreCase))))
+            .Where(m => m.Matches >= m.Toxidrome.MinMatches)
+            .OrderByDescending(m => m.Matches)
+            .Select(m => m.Toxidrome)
+            .FirstOrDefault();
+    }
+
     private static Hypothesis? Analyze(CaseContext context, Medication first, Medication second)
     {
         var level = context.Knowledge.FindInteraction(first.DrugId, second.DrugId);
@@ -57,10 +69,17 @@ public sealed class InteractionAnalyzer : IHypothesisAnalyzer
             evidence.Add(EvidenceFormatting.LabelledSideEffect(context.Knowledge, drugId, finding.Term!));
         }
 
+        var pattern = level == InteractionLevel.Major ? MatchingToxidrome(context, together) : null;
+        if (pattern is not null)
+        {
+            evidence.Add(new($"The findings match the {pattern.Name.ToLowerInvariant()} pattern", EvidenceSource.Toxidrome, pattern.Reference));
+        }
+
         var terms = findings.Select(f => f.Term!).ToList();
+        var outcome = pattern is null ? string.Empty : $" → {pattern.Name.ToLowerInvariant()}";
         return new Hypothesis
         {
-            Title = $"Interaction: {first.Drug} + {second.Drug}",
+            Title = $"Interaction: {first.Drug} + {second.Drug}{outcome}",
             Kind = HypothesisKind.Interaction,
             Score = (level == InteractionLevel.Major ? MajorInteractionScore : ModerateInteractionScore) + CoverageWeight * context.Coverage(terms)
                     + RecencyWeight * EvidenceFormatting.Recency(together, findings[0].Date),
