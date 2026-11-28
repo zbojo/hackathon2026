@@ -4,7 +4,21 @@
 
 > *"You're four diagnoses deep because you were looking for a disease. The cause is the patient's medication, and one pill they never told you about."*
 
-Live: https://ca-hackathon2026-web.ambitiousgrass-e0609ff1.polandcentral.azurecontainerapps.io
+## ▶ Live demo
+
+**[ca-hackathon2026-web.ambitiousgrass-e0609ff1.polandcentral.azurecontainerapps.io](https://ca-hackathon2026-web.ambitiousgrass-e0609ff1.polandcentral.azurecontainerapps.io)**
+
+Open a case straight on House's whiteboard:
+
+| Patient | Obvious diagnosis | Hidden cause |
+|---|---|---|
+| [Fever and agitation in a 7-year-old boy](https://ca-hackathon2026-web.ambitiousgrass-e0609ff1.polandcentral.azurecontainerapps.io/cases/atropine-eye-drops/analysis) | Viral infection | Atropine eye drops nobody mentioned |
+| [Palpitations and weakness in a 78-year-old woman](https://ca-hackathon2026-web.ambitiousgrass-e0609ff1.polandcentral.azurecontainerapps.io/cases/amlodipine-furosemide-cascade/analysis) | Heart failure | Prescribing cascade: amlodipine → oedema → furosemide → low potassium |
+| [Tremor, sweating and agitation in a 34-year-old woman](https://ca-hackathon2026-web.ambitiousgrass-e0609ff1.polandcentral.azurecontainerapps.io/cases/ssri-st-johns-wort/analysis) | Panic attack | Serotonin syndrome from unreported St John's wort |
+| [New confusion and falls in an 81-year-old man](https://ca-hackathon2026-web.ambitiousgrass-e0609ff1.polandcentral.azurecontainerapps.io/cases/elderly-anticholinergic-burden/analysis) | Alzheimer's dementia | Anticholinergic burden of three prescribed drugs and an OTC sleep aid |
+| [Muscle pain and dark urine in a 69-year-old man](https://ca-hackathon2026-web.ambitiousgrass-e0609ff1.polandcentral.azurecontainerapps.io/cases/simvastatin-clarithromycin/analysis) | Post-viral myalgia | Simvastatin + clarithromycin interaction |
+
+The first load can take up to 30 seconds while the app wakes up.
 
 ## The idea
 
