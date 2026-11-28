@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Hackathon.Api/Hackathon.Api.csproj" />
+    <Project Path="src/Hackathon.Application/Hackathon.Application.csproj" />
+    <Project Path="src/Hackathon.Domain/Hackathon.Domain.csproj" />
+    <Project Path="src/Hackathon.Infrastructure/Hackathon.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Hackathon.UnitTests/Hackathon.UnitTests.csproj" />
+  </Folder>
+</Solution>
