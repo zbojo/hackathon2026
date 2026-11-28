@@ -5,16 +5,21 @@
   "sex": "male",
   "chiefComplaint": "Fever, flushed skin, agitation and a racing heart",
   "medications": [
-    { "drug": "Atropine 1% eye drops", "dose": "1 drop in the right eye once daily", "start": "2026-03-02", "end": null, "reportedByPatient": false },
-    { "drug": "Ibuprofen", "dose": "200 mg once", "start": "2026-03-04", "end": "2026-03-04", "reportedByPatient": true }
+    { "drug": "Atropine 1% eye drops", "drugId": "atropine", "dose": "1 drop in the right eye once daily", "start": "2026-03-02", "end": null, "reportedByPatient": false },
+    { "drug": "Ibuprofen", "drugId": "ibuprofen", "dose": "200 mg once", "start": "2026-03-04", "end": "2026-03-04", "reportedByPatient": true }
   ],
   "events": [
-    { "date": "2026-03-02", "type": "prescription", "description": "Atropine 1% eye drops started by the ophthalmologist for amblyopia" },
-    { "date": "2026-03-04", "type": "symptom", "description": "Fever 38.6 °C, flushed and dry skin" },
-    { "date": "2026-03-04", "type": "symptom", "description": "Agitation, confusion, dilated pupils, heart rate 142/min" },
-    { "date": "2026-03-04", "type": "symptom", "description": "Has not passed urine since the morning" },
-    { "date": "2026-03-04", "type": "diagnosis", "description": "Suspected viral infection" },
-    { "date": "2026-03-04", "type": "lab", "description": "CRP and white cell count within range" }
+    { "date": "2026-03-02", "type": "prescription", "description": "Atropine 1% eye drops started by the ophthalmologist for amblyopia", "term": null },
+    { "date": "2026-03-04", "type": "symptom", "description": "Fever 38.6 °C", "term": "Body temperature increased" },
+    { "date": "2026-03-04", "type": "symptom", "description": "Flushed skin", "term": "Flushing" },
+    { "date": "2026-03-04", "type": "symptom", "description": "Dry skin", "term": "Dry skin" },
+    { "date": "2026-03-04", "type": "symptom", "description": "Agitation", "term": "Agitation" },
+    { "date": "2026-03-04", "type": "symptom", "description": "Confusion", "term": "Confusional state" },
+    { "date": "2026-03-04", "type": "symptom", "description": "Dilated pupils", "term": "Mydriasis" },
+    { "date": "2026-03-04", "type": "symptom", "description": "Heart rate 142/min", "term": "Tachycardia" },
+    { "date": "2026-03-04", "type": "symptom", "description": "Has not passed urine since the morning", "term": "Urinary retention" },
+    { "date": "2026-03-04", "type": "diagnosis", "description": "Suspected viral infection", "term": null },
+    { "date": "2026-03-04", "type": "lab", "description": "CRP and white cell count within range", "term": null }
   ],
   "labs": [
     { "date": "2026-03-04", "name": "CRP", "value": 3, "unit": "mg/L", "referenceLow": null, "referenceHigh": 5 },

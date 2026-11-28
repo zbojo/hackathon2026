@@ -5,18 +5,20 @@
   "sex": "male",
   "chiefComplaint": "Aching, weak legs and dark urine after a chest infection",
   "medications": [
-    { "drug": "Simvastatin", "dose": "40 mg at night", "start": "2022-03-14", "end": null, "reportedByPatient": true },
-    { "drug": "Clarithromycin", "dose": "500 mg twice daily", "start": "2026-02-02", "end": "2026-02-08", "reportedByPatient": true },
-    { "drug": "Amoxicillin", "dose": "1 g three times daily", "start": "2026-02-02", "end": "2026-02-08", "reportedByPatient": true },
-    { "drug": "Metformin", "dose": "1 g twice daily", "start": "2020-07-01", "end": null, "reportedByPatient": true }
+    { "drug": "Simvastatin", "drugId": "simvastatin", "dose": "40 mg at night", "start": "2022-03-14", "end": null, "reportedByPatient": true },
+    { "drug": "Clarithromycin", "drugId": "clarithromycin", "dose": "500 mg twice daily", "start": "2026-02-02", "end": "2026-02-08", "reportedByPatient": true },
+    { "drug": "Amoxicillin", "drugId": "amoxicillin", "dose": "1 g three times daily", "start": "2026-02-02", "end": "2026-02-08", "reportedByPatient": true },
+    { "drug": "Metformin", "drugId": "metformin", "dose": "1 g twice daily", "start": "2020-07-01", "end": null, "reportedByPatient": true }
   ],
   "events": [
-    { "date": "2026-02-02", "type": "diagnosis", "description": "Community-acquired pneumonia" },
-    { "date": "2026-02-02", "type": "prescription", "description": "Amoxicillin and clarithromycin started for 7 days" },
-    { "date": "2026-02-06", "type": "symptom", "description": "Diffuse muscle aches and weakness in both thighs" },
-    { "date": "2026-02-07", "type": "symptom", "description": "Dark, cola-coloured urine" },
-    { "date": "2026-02-07", "type": "diagnosis", "description": "Suspected post-viral myalgia" },
-    { "date": "2026-02-07", "type": "lab", "description": "Creatine kinase markedly raised, creatinine raised" }
+    { "date": "2026-02-02", "type": "diagnosis", "description": "Community-acquired pneumonia", "term": null },
+    { "date": "2026-02-02", "type": "prescription", "description": "Amoxicillin and clarithromycin started for 7 days", "term": null },
+    { "date": "2026-02-06", "type": "symptom", "description": "Diffuse muscle aches in both thighs", "term": "Myalgia" },
+    { "date": "2026-02-06", "type": "symptom", "description": "Weakness in both thighs", "term": "Muscular weakness" },
+    { "date": "2026-02-07", "type": "symptom", "description": "Dark, cola-coloured urine", "term": "Chromaturia" },
+    { "date": "2026-02-07", "type": "diagnosis", "description": "Suspected post-viral myalgia", "term": null },
+    { "date": "2026-02-07", "type": "lab", "description": "Creatine kinase markedly raised", "term": "Blood creatine phosphokinase increased" },
+    { "date": "2026-02-07", "type": "lab", "description": "Creatinine raised", "term": "Blood creatinine increased" }
   ],
   "labs": [
     { "date": "2026-02-07", "name": "Creatine kinase", "value": 18400, "unit": "U/L", "referenceLow": 39, "referenceHigh": 308 },

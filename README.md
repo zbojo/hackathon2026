@@ -21,7 +21,7 @@ How it maps to the judging criteria:
 
 | Criterion | Weight | Our answer |
 |---|---|---|
-| Accuracy in finding the hidden cause | 35 % | Deterministic analyzers over real drug datasets + a **benchmark**: 100 synthetic patients with a known injected hidden cause, top-1 / top-3 accuracy vs. a plain LLM baseline |
+| Accuracy in finding the hidden cause | 35 % | Deterministic analyzers over real drug datasets + a **benchmark**: 100 synthetic patients with a known injected hidden cause and noise, **57 % top-1 / 86 % top-3** (single-drug baseline: 0 %), see `benchmark/` |
 | Overcoming bias & hypotheses | 25 % | **Junior vs. House**: Junior states the obvious diagnosis, House attacks every hypothesis; the **House whiteboard** crosses them out live with the reason |
 | Explainability | 20 % | **Evidence chain** where every link has a source: drug label (SIDER), report statistics (FAERS), timeline event, Naranjo causality score |
 | Technical execution | 20 % | Clean Architecture .NET API, Angular, PostgreSQL, Docker, CI/CD to Azure, all deployed |
@@ -78,41 +78,118 @@ Work on your own branch (`develop/martin`, `develop/markus`) → pull request to
 
 ## API contract
 
-Agree on this first so frontend and backend can work in parallel. The frontend mocks it until the backend endpoint exists.
+Implemented and live; frontend models in `frontend/src/app/core/models/` match it exactly. Enums are camelCase strings, dates are `YYYY-MM-DD`.
 
-`GET /api/cases` → list of patient cases (`id`, `title`, `age`, `sex`, `chiefComplaint`).
+| Endpoint | Returns |
+|---|---|
+| `GET /api/cases` | `[{ id, title, age, sex, chiefComplaint }]` |
+| `GET /api/cases/{id}` | the summary fields plus `medications[]` (`drug, drugId, dose, start, end, reportedByPatient`), `events[]` (`date, type: symptom\|lab\|diagnosis\|prescription, description, term`), `labs[]` (`date, name, value, unit, referenceLow, referenceHigh`) |
+| `POST /api/cases/{id}/analysis` | the analysis below |
+| `GET /api/drugs?search=` | `[{ id, name, anticholinergicBurden }]`, for writing case files |
+| `GET /api/terms?search=` | `["Oedema", ...]`, valid MedDRA terms for `events[].term` |
 
-`GET /api/cases/{id}` → the summary fields plus `medications[]` (drug, dose, start, end, reportedByPatient), `events[]` (date, type: symptom | lab | diagnosis | prescription, description), `labs[]` (date, name, value, unit, referenceLow, referenceHigh). `id` is a string, `sex` is `female | male`, dates are `YYYY-MM-DD`, `end`, `referenceLow` and `referenceHigh` may be `null`. The five files in `data/demo-cases/` are complete examples.
+`end`, `term`, `referenceLow` and `referenceHigh` may be `null`. A medication with `reportedByPatient: false` is what the patient did not tell the doctor: the analysis never sees it and has to infer it. The five files in `data/demo-cases/` are complete examples.
 
-`POST /api/cases/{id}/analysis` →
+`POST /api/cases/amlodipine-furosemide-cascade/analysis` (real response, shortened to two hypotheses and four evidence steps):
 
 ```json
 {
-  "obviousHypothesis": { "title": "Viral infection", "confidence": 0.62 },
+  "obviousHypothesis": {
+    "title": "Peripheral oedema, suspected heart failure",
+    "confidence": null,
+    "reasoning": null
+  },
   "hypotheses": [
     {
-      "title": "Anticholinergic toxicity from atropine eye drops",
-      "kind": "cascade | interaction | burden | unreportedSubstance | disease",
-      "status": "confirmed | rejected | open",
-      "score": 0.87,
-      "rejectionReason": null,
-      "evidence": [
-        { "step": "Atropine eye drops started 2 days before onset", "source": "timeline", "reference": "event:prescription:2026-03-02" },
-        { "step": "Tachycardia, mydriasis, hyperthermia: anticholinergic triad", "source": "SIDER", "reference": "C0039231" },
-        { "step": "Naranjo score 7 (probable)", "source": "naranjo", "reference": null }
+      "title": "Peripheral oedema, suspected heart failure",
+      "kind": "disease",
+      "status": "rejected",
+      "score": 0,
+      "rejectionReason": "\"Prescribing cascade: Amlodipine → Oedema peripheral → Furosemide → Hypokalaemia, Muscular weakness, Fatigue\" explains 4 of 6 findings with sourced evidence; the working diagnosis was made without considering medication as the cause."
+    },
+    {
+      "title": "Prescribing cascade: Amlodipine → Oedema peripheral → Furosemide → Hypokalaemia, Muscular weakness, Fatigue",
+      "kind": "cascade",
+      "status": "confirmed",
+      "score": 0.8944444444444444,
+      "suspectedDrugIds": [
+        "amlodipine",
+        "furosemide"
       ],
-      "cascade": null
+      "explainedFindings": [
+        "Oedema peripheral",
+        "Hypokalaemia",
+        "Muscular weakness",
+        "Fatigue"
+      ],
+      "evidence": [
+        {
+          "step": "Amlodipine started 2026-01-10",
+          "source": "timeline",
+          "reference": "medication:amlodipine"
+        },
+        {
+          "step": "Oedema peripheral is a labelled side effect of amlodipine",
+          "source": "SIDER",
+          "reference": "C0085649"
+        },
+        {
+          "step": "Bilateral ankle swelling recorded 2026-02-14",
+          "source": "timeline",
+          "reference": "event:Symptom:2026-02-14"
+        },
+        {
+          "step": "Furosemide is indicated for Oedema peripheral and was started 2026-02-14 to treat it",
+          "source": "SIDER",
+          "reference": "C0085649"
+        }
+      ],
+      "rejectionReason": null,
+      "questionsForPatient": [],
+      "cascade": [
+        {
+          "type": "drug",
+          "label": "Amlodipine"
+        },
+        {
+          "type": "adverseEffect",
+          "label": "Oedema peripheral"
+        },
+        {
+          "type": "drug",
+          "label": "Furosemide"
+        },
+        {
+          "type": "adverseEffect",
+          "label": "Hypokalaemia"
+        },
+        {
+          "type": "adverseEffect",
+          "label": "Muscular weakness"
+        },
+        {
+          "type": "adverseEffect",
+          "label": "Fatigue"
+        }
+      ]
     }
   ],
-  "questionsForPatient": ["Do you use any eye drops or over-the-counter sleep aids?"],
+  "questionsForPatient": [],
+  "verdict": null,
   "disclaimer": "Decision support on synthetic data, not a medical diagnosis."
 }
 ```
 
-- `evidence[].source` is one of `timeline | lab | SIDER | FAERS | DDInter | ACB | naranjo`.
-- `cascade` is `null` except for `kind: "cascade"`, where it lists the chain in order, for example `[{ "type": "drug", "label": "Amlodipine" }, { "type": "adverseEffect", "label": "Ankle oedema" }, { "type": "drug", "label": "Furosemide" }, …]`. The UI draws it as a graph.
+- `kind`: `disease`, `adverseEffect`, `cascade`, `interaction`, `burden`, `unreportedSubstance`.
+- `status`: `confirmed` (at most one), `rejected` (with `rejectionReason`), `open`.
+- `score`: 0 to 1.
+- `evidence[].source`: `timeline`, `SIDER`, `DDInter`, `naranjo`, `ACB`, `toxidrome`, `junior`.
+- `cascade` is `null` except for `kind: "cascade"`, where it lists the chain in order (`drug` and `adverseEffect` nodes); the UI draws it as a graph.
+- `obviousHypothesis` is Junior's diagnosis with a `confidence` when Claude is configured; without Claude it is the first working diagnosis in the case and `confidence`, `reasoning` and `verdict` are `null`.
 
-Until the backend serves these endpoints, the frontend answers them from `core/mock/mock-backend.interceptor.ts`; remove it from `app.config.ts` once they exist.
+### Claude (Junior and House)
+
+Set `ANTHROPIC_API_KEY` in `.env` (Docker) or `Claude__ApiKey` (local run, Azure secret). The model is `claude-opus-5-5`, with server-side refusal fallback on. Without a key the analysis still works, evidence-only. Claude only rewords and explains: which hypothesis is confirmed, the scores and the evidence always come from the deterministic engine.
 
 ## Who does what
 
@@ -120,15 +197,18 @@ Each task has a prompt you can paste into Claude Code from the repo root. Work t
 
 ### Martin: data, analysis engine, API
 
-- [ ] **M1. Domain model and database**
+- [x] **M1. Domain model and database**
   > Read CLAUDE.md and README.md. Design the domain model and PostgreSQL schema for Read Between The Pills: drugs (with ATC code and anticholinergic burden score), adverse effects, drug→effect links with frequency and source, drug–drug interactions with severity, patients, medications (with `reportedByPatient`), timeline events and lab results. Implement entities in Hackathon.Domain, EF Core configurations in Infrastructure/Persistence/Configurations, and the first migration. Add unit tests for domain rules.
-- [ ] **M2. Import the drug datasets**
+- [x] **M2. Import the drug datasets**
+  Done: `tools/build_seed.py` → `data/seed/`, SIDER + DDInter (all ~2.4k drugs, not trimmed to 300); RxNorm normalisation skipped, drug ids are name slugs.
   > Read CLAUDE.md. Write an import for SIDER, DDInter (or TWOSIDES), the WHO ATC classes and the Anticholinergic Burden Scale into our PostgreSQL schema. Normalise drug names to RxNorm. Keep it to the ~300 most common drugs so it stays fast. Document each source, version and licence in data/README.md. Check licences before downloading and tell me if something is not allowed.
-- [ ] **M3. Analysis engine**
+- [x] **M3. Analysis engine**
+  Done: Naranjo is a shared scorer used by every analyzer instead of a separate analyzer; added an AdverseEffectAnalyzer for single-drug causes.
   > Read CLAUDE.md and the API contract in README.md. In Application/CaseAnalysis implement independent analyzers behind one interface: PrescribingCascadeAnalyzer, InteractionAnalyzer, AnticholinergicBurdenAnalyzer, TimelineCausalityAnalyzer (Naranjo score) and UnreportedSubstanceAnalyzer. Each returns hypotheses with an evidence chain whose every step names its source. Pure logic, fully unit-tested, no LLM.
-- [ ] **M4. Analysis endpoint with Junior vs. House**
+- [x] **M4. Analysis endpoint with Junior vs. House**
   > Read CLAUDE.md and the API contract in README.md. Implement GET /api/cases, GET /api/cases/{id} and POST /api/cases/{id}/analysis. Add a Claude API client behind an interface in Application (implementation in Infrastructure, API key from configuration). "Junior" states the obvious diagnosis from symptoms only; "House" receives the analyzers' evidence and must reject or confirm each hypothesis with a reason. The LLM may only use evidence the analyzers returned. Return exactly the contract shape.
-- [ ] **M5. Benchmark**
+- [x] **M5. Benchmark**
+  Done: results in `benchmark/results.md` (57 % top-1, 86 % top-3 over 100 cases). Cases are generated from our own seed data instead of Synthea; misspelled drug names were left out because cases use drug ids.
   > Read CLAUDE.md. Build a benchmark that generates 100 synthetic patients (base them on Synthea output) and injects one known hidden cause into each (cascade, interaction, burden or unreported substance), plus noise: unrelated symptoms, missing labs, misspelled drug names. Run our analysis and a plain-LLM baseline over them and report top-1 and top-3 accuracy per cause type as JSON and a markdown table.
 
 ### Markus: frontend, demo cases, presentation

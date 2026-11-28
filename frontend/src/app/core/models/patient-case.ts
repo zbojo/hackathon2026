@@ -1,7 +1,10 @@
 import { CaseSummary } from './case-summary';
 
 export interface Medication {
+  /** As written in the record, for example "Atropine 1% eye drops". */
   drug: string;
+  /** Knowledge-base id, for example "atropine". */
+  drugId: string;
   dose: string;
   start: string;
   end: string | null;
@@ -14,6 +17,8 @@ export interface TimelineEvent {
   date: string;
   type: TimelineEventType;
   description: string;
+  /** MedDRA preferred term the analysis matches on; null when the event maps to none. */
+  term: string | null;
 }
 
 export interface LabResult {

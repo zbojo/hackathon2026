@@ -9,6 +9,9 @@ function hypothesis(title: string, status: HypothesisStatus, score: number): Hyp
     score,
     rejectionReason: null,
     evidence: [],
+    suspectedDrugIds: [],
+    explainedFindings: [],
+    questionsForPatient: [],
     cascade: null,
   };
 }

@@ -4,11 +4,11 @@ import { EvidenceSource } from '../../core/models/case-analysis';
 const SOURCE_LABELS: Record<EvidenceSource, string> = {
   timeline: 'Timeline',
   SIDER: 'SIDER',
-  FAERS: 'FAERS',
-  naranjo: 'Naranjo',
   DDInter: 'DDInter',
+  naranjo: 'Naranjo',
   ACB: 'ACB scale',
-  lab: 'Lab',
+  toxidrome: 'Toxidrome',
+  junior: 'Junior',
 };
 
 @Component({

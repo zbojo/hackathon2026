@@ -3,9 +3,17 @@ import { Medication } from '../../../../core/models/patient-case';
 import { MedicationList } from './medication-list';
 
 const medications: Medication[] = [
-  { drug: 'Amlodipine', dose: '10 mg', start: '2026-01-10', end: null, reportedByPatient: true },
+  {
+    drug: 'Amlodipine',
+    drugId: 'amlodipine',
+    dose: '10 mg',
+    start: '2026-01-10',
+    end: null,
+    reportedByPatient: true,
+  },
   {
     drug: 'Atropine eye drops',
+    drugId: 'atropine',
     dose: '1 drop',
     start: '2026-03-02',
     end: null,

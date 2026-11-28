@@ -28,6 +28,13 @@
 
   @if (revealFinished()) {
     <div class="findings">
+      @if (result.verdict) {
+        <section class="card">
+          <h3>House's verdict</h3>
+          <p>{{ result.verdict }}</p>
+        </section>
+      }
+
       @if (confirmed(); as hidden) {
         <section class="card">
           <h3>Evidence chain</h3>

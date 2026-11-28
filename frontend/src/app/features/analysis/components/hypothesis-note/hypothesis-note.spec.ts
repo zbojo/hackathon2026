@@ -9,6 +9,9 @@ const rejected: Hypothesis = {
   score: 0.1,
   rejectionReason: 'CRP is normal',
   evidence: [],
+  suspectedDrugIds: [],
+  explainedFindings: [],
+  questionsForPatient: [],
   cascade: null,
 };
 

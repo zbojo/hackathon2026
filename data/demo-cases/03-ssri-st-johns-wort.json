@@ -5,16 +5,22 @@
   "sex": "female",
   "chiefComplaint": "Shaking, sweating, diarrhoea and feeling 'on edge'",
   "medications": [
-    { "drug": "Sertraline", "dose": "100 mg once daily", "start": "2025-09-15", "end": null, "reportedByPatient": true },
-    { "drug": "Combined oral contraceptive", "dose": "1 tablet once daily", "start": "2022-01-10", "end": null, "reportedByPatient": true }
+    { "drug": "Sertraline", "drugId": "sertraline", "dose": "100 mg once daily", "start": "2025-09-15", "end": null, "reportedByPatient": true },
+    { "drug": "Combined oral contraceptive", "drugId": "levonorgestrel", "dose": "1 tablet once daily", "start": "2022-01-10", "end": null, "reportedByPatient": true }
   ],
   "events": [
-    { "date": "2025-09-15", "type": "prescription", "description": "Sertraline 100 mg started for depression" },
-    { "date": "2026-04-10", "type": "symptom", "description": "Restlessness, sweating, tremor, diarrhoea" },
-    { "date": "2026-04-11", "type": "symptom", "description": "Agitation, temperature 38.2 °C, heart rate 118/min" },
-    { "date": "2026-04-11", "type": "symptom", "description": "Inducible ankle clonus and brisk reflexes on examination" },
-    { "date": "2026-04-11", "type": "diagnosis", "description": "Suspected panic attack, relapse of anxiety" },
-    { "date": "2026-04-11", "type": "lab", "description": "TSH and free T4 within range" }
+    { "date": "2025-09-15", "type": "prescription", "description": "Sertraline 100 mg started for depression", "term": null },
+    { "date": "2026-04-10", "type": "symptom", "description": "Restlessness", "term": null },
+    { "date": "2026-04-10", "type": "symptom", "description": "Sweating", "term": "Hyperhidrosis" },
+    { "date": "2026-04-10", "type": "symptom", "description": "Tremor", "term": "Tremor" },
+    { "date": "2026-04-10", "type": "symptom", "description": "Diarrhoea", "term": "Diarrhoea" },
+    { "date": "2026-04-11", "type": "symptom", "description": "Agitation", "term": "Agitation" },
+    { "date": "2026-04-11", "type": "symptom", "description": "Temperature 38.2 °C", "term": "Body temperature increased" },
+    { "date": "2026-04-11", "type": "symptom", "description": "Heart rate 118/min", "term": "Tachycardia" },
+    { "date": "2026-04-11", "type": "symptom", "description": "Inducible ankle clonus", "term": "Clonus" },
+    { "date": "2026-04-11", "type": "symptom", "description": "Brisk reflexes on examination", "term": "Hyperreflexia" },
+    { "date": "2026-04-11", "type": "diagnosis", "description": "Suspected panic attack, relapse of anxiety", "term": null },
+    { "date": "2026-04-11", "type": "lab", "description": "TSH and free T4 within range", "term": null }
   ],
   "labs": [
     { "date": "2026-04-11", "name": "TSH", "value": 1.9, "unit": "mIU/L", "referenceLow": 0.4, "referenceHigh": 4.0 },

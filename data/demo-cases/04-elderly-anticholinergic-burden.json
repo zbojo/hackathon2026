@@ -5,21 +5,27 @@
   "sex": "male",
   "chiefComplaint": "Forgetful and confused for weeks, two falls, constipation",
   "medications": [
-    { "drug": "Oxybutynin", "dose": "5 mg twice daily", "start": "2025-10-03", "end": null, "reportedByPatient": true },
-    { "drug": "Amitriptyline", "dose": "25 mg at night", "start": "2025-06-20", "end": null, "reportedByPatient": true },
-    { "drug": "Paroxetine", "dose": "20 mg once daily", "start": "2024-02-11", "end": null, "reportedByPatient": true },
-    { "drug": "Diphenhydramine (OTC sleep aid)", "dose": "50 mg at night", "start": "2025-12-01", "end": null, "reportedByPatient": false },
-    { "drug": "Ramipril", "dose": "5 mg once daily", "start": "2021-04-08", "end": null, "reportedByPatient": true }
+    { "drug": "Oxybutynin", "drugId": "oxybutynin", "dose": "5 mg twice daily", "start": "2025-10-03", "end": null, "reportedByPatient": true },
+    { "drug": "Amitriptyline", "drugId": "amitriptyline", "dose": "25 mg at night", "start": "2025-06-20", "end": null, "reportedByPatient": true },
+    { "drug": "Paroxetine", "drugId": "paroxetine", "dose": "20 mg once daily", "start": "2024-02-11", "end": null, "reportedByPatient": true },
+    { "drug": "Diphenhydramine (OTC sleep aid)", "drugId": "diphenhydramine", "dose": "50 mg at night", "start": "2025-12-01", "end": null, "reportedByPatient": false },
+    { "drug": "Ramipril", "drugId": "ramipril", "dose": "5 mg once daily", "start": "2021-04-08", "end": null, "reportedByPatient": true }
   ],
   "events": [
-    { "date": "2025-06-20", "type": "prescription", "description": "Amitriptyline 25 mg started for neuropathic pain" },
-    { "date": "2025-10-03", "type": "prescription", "description": "Oxybutynin 5 mg started for overactive bladder" },
-    { "date": "2025-12-01", "type": "prescription", "description": "Over-the-counter diphenhydramine sleep aid started; not mentioned by the patient, found later by his daughter" },
-    { "date": "2026-01-15", "type": "symptom", "description": "Forgetfulness, disorientation in the evening, dry mouth" },
-    { "date": "2026-02-02", "type": "symptom", "description": "Fall at home, blurred vision" },
-    { "date": "2026-02-20", "type": "symptom", "description": "Second fall, constipation, difficulty passing urine, heart rate 104/min" },
-    { "date": "2026-02-21", "type": "diagnosis", "description": "Suspected Alzheimer's dementia; referral to memory clinic" },
-    { "date": "2026-02-21", "type": "lab", "description": "Urinalysis negative, sodium and B12 within range" }
+    { "date": "2025-06-20", "type": "prescription", "description": "Amitriptyline 25 mg started for neuropathic pain", "term": null },
+    { "date": "2025-10-03", "type": "prescription", "description": "Oxybutynin 5 mg started for overactive bladder", "term": null },
+    { "date": "2025-12-01", "type": "prescription", "description": "Over-the-counter diphenhydramine sleep aid started; not mentioned by the patient, found later by his daughter", "term": null },
+    { "date": "2026-01-15", "type": "symptom", "description": "Forgetfulness", "term": "Memory impairment" },
+    { "date": "2026-01-15", "type": "symptom", "description": "Disorientation in the evening", "term": "Disorientation" },
+    { "date": "2026-01-15", "type": "symptom", "description": "Dry mouth", "term": "Dry mouth" },
+    { "date": "2026-02-02", "type": "symptom", "description": "Fall at home", "term": "Fall" },
+    { "date": "2026-02-02", "type": "symptom", "description": "Blurred vision", "term": "Vision blurred" },
+    { "date": "2026-02-20", "type": "symptom", "description": "Second fall", "term": "Fall" },
+    { "date": "2026-02-20", "type": "symptom", "description": "Constipation", "term": "Constipation" },
+    { "date": "2026-02-20", "type": "symptom", "description": "Difficulty passing urine", "term": "Urinary retention" },
+    { "date": "2026-02-20", "type": "symptom", "description": "Heart rate 104/min", "term": "Tachycardia" },
+    { "date": "2026-02-21", "type": "diagnosis", "description": "Suspected Alzheimer's dementia; referral to memory clinic", "term": null },
+    { "date": "2026-02-21", "type": "lab", "description": "Urinalysis negative, sodium and B12 within range", "term": null }
   ],
   "labs": [
     { "date": "2026-02-21", "name": "Sodium", "value": 139, "unit": "mmol/L", "referenceLow": 135, "referenceHigh": 145 },

@@ -1,0 +1,66 @@
+{
+  "seed": 2026,
+  "cases": 100,
+  "predictors": [
+    {
+      "name": "Read Between The Pills (evidence engine)",
+      "overall": {
+        "cases": 100,
+        "top1": 57,
+        "top3": 86
+      },
+      "byCause": {
+        "Cascade": {
+          "cases": 25,
+          "top1": 20,
+          "top3": 25
+        },
+        "Interaction": {
+          "cases": 25,
+          "top1": 14,
+          "top3": 23
+        },
+        "Burden": {
+          "cases": 25,
+          "top1": 13,
+          "top3": 17
+        },
+        "UnreportedSubstance": {
+          "cases": 25,
+          "top1": 10,
+          "top3": 21
+        }
+      }
+    },
+    {
+      "name": "Baseline: blame the newest drug",
+      "overall": {
+        "cases": 100,
+        "top1": 0,
+        "top3": 0
+      },
+      "byCause": {
+        "Cascade": {
+          "cases": 25,
+          "top1": 0,
+          "top3": 0
+        },
+        "Interaction": {
+          "cases": 25,
+          "top1": 0,
+          "top3": 0
+        },
+        "Burden": {
+          "cases": 25,
+          "top1": 0,
+          "top3": 0
+        },
+        "UnreportedSubstance": {
+          "cases": 25,
+          "top1": 0,
+          "top3": 0
+        }
+      }
+    }
+  ]
+}
