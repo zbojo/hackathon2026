@@ -1,0 +1,64 @@
+.timeline {
+  position: relative;
+  margin: 0;
+  padding: 0 0 0 1.5rem;
+  list-style: none;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0.4rem;
+    top: 0.3rem;
+    bottom: 0.3rem;
+    width: 2px;
+    background: var(--color-border);
+  }
+}
+
+.event {
+  --event-color: var(--color-muted);
+  position: relative;
+  padding-bottom: 1rem;
+
+  &[data-type='symptom'] {
+    --event-color: var(--event-symptom);
+  }
+  &[data-type='lab'] {
+    --event-color: var(--event-lab);
+  }
+  &[data-type='diagnosis'] {
+    --event-color: var(--event-diagnosis);
+  }
+  &[data-type='prescription'] {
+    --event-color: var(--event-prescription);
+  }
+
+  p {
+    margin: 0.15rem 0 0;
+  }
+}
+
+.dot {
+  position: absolute;
+  left: -1.5rem;
+  top: 0.2rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: var(--event-color);
+  border: 2px solid var(--color-surface);
+  box-sizing: border-box;
+}
+
+.meta {
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.type {
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--event-color);
+}

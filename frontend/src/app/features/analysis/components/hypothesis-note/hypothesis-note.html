@@ -1,0 +1,17 @@
+<div class="note" [attr.data-status]="hypothesis().status">
+  <span class="kind">{{ kindLabel() }} · {{ hypothesis().score | percent }}</span>
+  <span class="title">
+    {{ hypothesis().title }}
+    @if (hypothesis().status === 'rejected') {
+      <svg class="strike" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M1 7 Q 30 3 60 5 T 99 3" pathLength="100" />
+      </svg>
+    }
+  </span>
+  @if (hypothesis().rejectionReason; as reason) {
+    <span class="reason">✗ {{ reason }}</span>
+  }
+  @if (hypothesis().status === 'open') {
+    <span class="open-label">? still open, ask the patient</span>
+  }
+</div>

@@ -1,0 +1,46 @@
+.patient-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+
+  h2 {
+    margin: 0.25rem 0;
+  }
+}
+
+.demographics {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-accent);
+}
+
+.complaint {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+
+  h3 {
+    margin-top: 0;
+  }
+
+  @media (max-width: 48rem) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.timeline-card {
+  grid-row: span 2;
+
+  @media (max-width: 48rem) {
+    grid-row: auto;
+  }
+}

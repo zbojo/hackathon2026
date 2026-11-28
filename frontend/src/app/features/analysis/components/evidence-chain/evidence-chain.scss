@@ -1,0 +1,50 @@
+.chain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+
+  &:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 0.85rem;
+    top: 2.3rem;
+    bottom: -0.4rem;
+    width: 2px;
+    background: var(--color-border);
+  }
+}
+
+.number {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.text {
+  flex: 1;
+}
+
+.conclusion {
+  font-weight: 700;
+  color: var(--color-success);
+
+  .number {
+    background: var(--color-success-bg);
+    border-color: var(--color-success);
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "ssri-st-johns-wort",
+  "title": "Tremor, sweating and agitation in a 34-year-old woman",
+  "age": 34,
+  "sex": "female",
+  "chiefComplaint": "Shaking, sweating, diarrhoea and feeling 'on edge'",
+  "medications": [
+    { "drug": "Sertraline", "dose": "100 mg once daily", "start": "2025-09-15", "end": null, "reportedByPatient": true },
+    { "drug": "Combined oral contraceptive", "dose": "1 tablet once daily", "start": "2022-01-10", "end": null, "reportedByPatient": true }
+  ],
+  "events": [
+    { "date": "2025-09-15", "type": "prescription", "description": "Sertraline 100 mg started for depression" },
+    { "date": "2026-04-10", "type": "symptom", "description": "Restlessness, sweating, tremor, diarrhoea" },
+    { "date": "2026-04-11", "type": "symptom", "description": "Agitation, temperature 38.2 °C, heart rate 118/min" },
+    { "date": "2026-04-11", "type": "symptom", "description": "Inducible ankle clonus and brisk reflexes on examination" },
+    { "date": "2026-04-11", "type": "diagnosis", "description": "Suspected panic attack, relapse of anxiety" },
+    { "date": "2026-04-11", "type": "lab", "description": "TSH and free T4 within range" }
+  ],
+  "labs": [
+    { "date": "2026-04-11", "name": "TSH", "value": 1.9, "unit": "mIU/L", "referenceLow": 0.4, "referenceHigh": 4.0 },
+    { "date": "2026-04-11", "name": "CRP", "value": 4, "unit": "mg/L", "referenceLow": null, "referenceHigh": 5 }
+  ],
+  "expected": {
+    "obviousDiagnosis": "Panic attack / relapse of anxiety",
+    "hiddenCause": "Serotonin syndrome from sertraline combined with unreported St John's wort",
+    "kind": "unreportedSubstance",
+    "culprits": ["Sertraline", "St John's wort (not in the record)"],
+    "rejectedHypotheses": [
+      { "title": "Panic attack", "reason": "Fever, inducible clonus and hyperreflexia are objective signs a panic attack does not cause." },
+      { "title": "Hyperthyroidism", "reason": "TSH and free T4 are normal." },
+      { "title": "Gastroenteritis", "reason": "Diarrhoea alone does not explain clonus, hyperreflexia and agitation." }
+    ],
+    "questionsForPatient": [
+      "Have you started any herbal remedy, for example St John's wort, for mood or sleep?",
+      "Have you taken any cough medicine, migraine tablets or other new medicines recently?"
+    ]
+  },
+  "keyFacts": [
+    { "fact": "Under the Hunter criteria, a patient on a serotonergic agent with inducible clonus plus agitation or diaphoresis meets the definition of serotonin toxicity.", "sources": ["S1"] },
+    { "fact": "Serotonin syndrome presents with mental-status changes, autonomic hyperactivity (tachycardia, hyperthermia, diarrhoea, diaphoresis) and neuromuscular abnormalities.", "sources": ["S2"] },
+    { "fact": "Combining St John's wort with certain antidepressants can cause a potentially life-threatening increase in serotonin.", "sources": ["S3"] }
+  ],
+  "sources": [
+    { "id": "S1", "citation": "Dunkley EJC, Isbister GK, Sibbritt D, Dawson AH, Whyte IM. The Hunter Serotonin Toxicity Criteria: simple and accurate diagnostic decision rules for serotonin toxicity. QJM. 2003;96(9):635-642.", "url": "https://pubmed.ncbi.nlm.nih.gov/12925718/" },
+    { "id": "S2", "citation": "Boyer EW, Shannon M. The serotonin syndrome. N Engl J Med. 2005;352(11):1112-1120.", "url": "https://doi.org/10.1056/NEJMra041867" },
+    { "id": "S3", "citation": "National Center for Complementary and Integrative Health. St. John's Wort and Depression: In Depth.", "url": "https://www.nccih.nih.gov/health/St-Johns-wort-and-depression-in-depth" }
+  ]
+}

@@ -1,0 +1,20 @@
+<ul class="medications">
+  @for (medication of medications(); track medication.drug) {
+    <li class="medication" [class.unreported]="!medication.reportedByPatient">
+      <div class="name">
+        <strong>{{ medication.drug }}</strong>
+        @if (!medication.reportedByPatient) {
+          <span class="unreported-badge">Not reported by patient</span>
+        }
+      </div>
+      <div class="details">
+        {{ medication.dose }} · since {{ medication.start | date: 'mediumDate' }}
+        @if (medication.end) {
+          until {{ medication.end | date: 'mediumDate' }}
+        }
+      </div>
+    </li>
+  } @empty {
+    <li class="state-message">No medications recorded.</li>
+  }
+</ul>

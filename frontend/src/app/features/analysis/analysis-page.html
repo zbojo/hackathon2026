@@ -1,0 +1,53 @@
+<a [routerLink]="['/cases', id()]" class="back-link">← Back to the patient</a>
+
+<h2>
+  House's whiteboard
+  @if (patientCase.value(); as patient) {
+    <small>{{ patient.title }}</small>
+  }
+</h2>
+
+@if (analysis.isLoading()) {
+  <p class="state-message">House is reading the chart…</p>
+} @else if (analysis.error()) {
+  <p class="state-message">The analysis failed. Try again later.</p>
+} @else if (analysis.value(); as result) {
+  <app-house-whiteboard
+    [obviousHypothesis]="result.obviousHypothesis"
+    [visibleHypotheses]="visibleHypotheses()"
+    [obviousOverturned]="revealFinished() && confirmed() !== null"
+  />
+
+  <div class="controls">
+    @if (revealFinished()) {
+      <button type="button" class="button secondary" (click)="replay()">↺ Replay</button>
+    } @else {
+      <button type="button" class="button secondary" (click)="showAll()">Show all</button>
+    }
+  </div>
+
+  @if (revealFinished()) {
+    <div class="findings">
+      @if (confirmed(); as hidden) {
+        <section class="card">
+          <h3>Evidence chain</h3>
+          <app-evidence-chain [hypothesis]="hidden" />
+        </section>
+
+        @if (hidden.cascade; as cascade) {
+          <section class="card">
+            <h3>Prescribing cascade</h3>
+            <app-cascade-graph [nodes]="cascade" />
+          </section>
+        }
+      }
+
+      <section class="card">
+        <h3>Questions to ask the patient</h3>
+        <app-patient-questions [questions]="result.questionsForPatient" />
+      </section>
+    </div>
+  }
+
+  <p class="disclaimer">{{ result.disclaimer }}</p>
+}

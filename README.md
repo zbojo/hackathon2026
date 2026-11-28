@@ -82,7 +82,7 @@ Agree on this first so frontend and backend can work in parallel. The frontend m
 
 `GET /api/cases` → list of patient cases (`id`, `title`, `age`, `sex`, `chiefComplaint`).
 
-`GET /api/cases/{id}` → full case: `medications[]` (drug, dose, start, end, reportedByPatient), `events[]` (date, type: symptom | lab | diagnosis | prescription, description), `labs[]`.
+`GET /api/cases/{id}` → the summary fields plus `medications[]` (drug, dose, start, end, reportedByPatient), `events[]` (date, type: symptom | lab | diagnosis | prescription, description), `labs[]` (date, name, value, unit, referenceLow, referenceHigh). `id` is a string, `sex` is `female | male`, dates are `YYYY-MM-DD`, `end`, `referenceLow` and `referenceHigh` may be `null`. The five files in `data/demo-cases/` are complete examples.
 
 `POST /api/cases/{id}/analysis` →
 
@@ -100,13 +100,19 @@ Agree on this first so frontend and backend can work in parallel. The frontend m
         { "step": "Atropine eye drops started 2 days before onset", "source": "timeline", "reference": "event:prescription:2026-03-02" },
         { "step": "Tachycardia, mydriasis, hyperthermia: anticholinergic triad", "source": "SIDER", "reference": "C0039231" },
         { "step": "Naranjo score 7 (probable)", "source": "naranjo", "reference": null }
-      ]
+      ],
+      "cascade": null
     }
   ],
   "questionsForPatient": ["Do you use any eye drops or over-the-counter sleep aids?"],
   "disclaimer": "Decision support on synthetic data, not a medical diagnosis."
 }
 ```
+
+- `evidence[].source` is one of `timeline | lab | SIDER | FAERS | DDInter | ACB | naranjo`.
+- `cascade` is `null` except for `kind: "cascade"`, where it lists the chain in order, for example `[{ "type": "drug", "label": "Amlodipine" }, { "type": "adverseEffect", "label": "Ankle oedema" }, { "type": "drug", "label": "Furosemide" }, …]`. The UI draws it as a graph.
+
+Until the backend serves these endpoints, the frontend answers them from `core/mock/mock-backend.interceptor.ts`; remove it from `app.config.ts` once they exist.
 
 ## Who does what
 
@@ -127,15 +133,15 @@ Each task has a prompt you can paste into Claude Code from the repo root. Work t
 
 ### Markus: frontend, demo cases, presentation
 
-- [ ] **K1. Case list and patient detail**
+- [x] **K1. Case list and patient detail**
   > Read CLAUDE.md and the API contract in README.md. Create the TypeScript models in core/models matching the contract, a CasesService in core/, and a mock that returns two sample cases until the backend is ready. Build features/cases with a case list and a patient detail page showing medications (highlight unreported ones) and a vertical timeline of events.
-- [ ] **K2. House whiteboard**
+- [x] **K2. House whiteboard**
   > Read CLAUDE.md and the API contract in README.md. Build features/analysis with a "House whiteboard": a whiteboard-style board that shows the obvious hypothesis first, then reveals each hypothesis one by one and crosses out the rejected ones with their rejection reason (animated, like a marker strike-through), ending on the confirmed hidden cause. Presentational components only take inputs; the container calls the analysis endpoint.
-- [ ] **K3. Evidence chain and cascade graph**
+- [x] **K3. Evidence chain and cascade graph**
   > Read CLAUDE.md and the API contract in README.md. Show the confirmed hypothesis as an evidence chain (step → step → conclusion, each step with its source badge: SIDER, FAERS, timeline, Naranjo). For cascade hypotheses draw a small graph drug → side effect → new prescription → next side effect. Add the "Questions to ask the patient" panel.
-- [ ] **K4. Hero demo cases**
+- [x] **K4. Hero demo cases** (`data/demo-cases/`)
   > Read CLAUDE.md and README.md. Write 5 hand-made demo cases as JSON in data/demo-cases/, each with a convincing obvious diagnosis and a hidden drug cause: atropine eye drops (anticholinergic toxicity), amlodipine→furosemide cascade, SSRI + unreported St John's wort (serotonin syndrome), elderly patient with high anticholinergic burden incl. an OTC sleep aid, and a statin + clarithromycin interaction (myopathy). Base every medical fact on a citable source and list it in the case file.
-- [ ] **K5. Pitch**
+- [x] **K5. Pitch** (`docs/pitch.md`)
   > Read README.md. Draft a 3-minute pitch for Read Between The Pills: hook, the 78-year-old patient demo flow (Junior's obvious diagnosis → House whiteboard → cascade → "everybody lies" twist → evidence chain), the benchmark slide, and how we score on each judging criterion.
 
 ### Together

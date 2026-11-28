@@ -1,0 +1,47 @@
+{
+  "id": "atropine-eye-drops",
+  "title": "Fever and agitation in a 7-year-old boy",
+  "age": 7,
+  "sex": "male",
+  "chiefComplaint": "Fever, flushed skin, agitation and a racing heart",
+  "medications": [
+    { "drug": "Atropine 1% eye drops", "dose": "1 drop in the right eye once daily", "start": "2026-03-02", "end": null, "reportedByPatient": false },
+    { "drug": "Ibuprofen", "dose": "200 mg once", "start": "2026-03-04", "end": "2026-03-04", "reportedByPatient": true }
+  ],
+  "events": [
+    { "date": "2026-03-02", "type": "prescription", "description": "Atropine 1% eye drops started by the ophthalmologist for amblyopia" },
+    { "date": "2026-03-04", "type": "symptom", "description": "Fever 38.6 °C, flushed and dry skin" },
+    { "date": "2026-03-04", "type": "symptom", "description": "Agitation, confusion, dilated pupils, heart rate 142/min" },
+    { "date": "2026-03-04", "type": "symptom", "description": "Has not passed urine since the morning" },
+    { "date": "2026-03-04", "type": "diagnosis", "description": "Suspected viral infection" },
+    { "date": "2026-03-04", "type": "lab", "description": "CRP and white cell count within range" }
+  ],
+  "labs": [
+    { "date": "2026-03-04", "name": "CRP", "value": 3, "unit": "mg/L", "referenceLow": null, "referenceHigh": 5 },
+    { "date": "2026-03-04", "name": "White cell count", "value": 8.1, "unit": "10^9/L", "referenceLow": 4.5, "referenceHigh": 13.5 }
+  ],
+  "expected": {
+    "obviousDiagnosis": "Viral infection",
+    "hiddenCause": "Anticholinergic toxicity from systemically absorbed atropine eye drops",
+    "kind": "unreportedSubstance",
+    "culprits": ["Atropine 1% eye drops"],
+    "rejectedHypotheses": [
+      { "title": "Viral infection", "reason": "Normal CRP and white cell count; dry skin, mydriasis and urinary retention are not explained by infection." },
+      { "title": "Encephalitis", "reason": "No neck stiffness or focal signs; the full symptom set matches the anticholinergic toxidrome." }
+    ],
+    "questionsForPatient": [
+      "Is your child using any eye drops, and how exactly are they put in?",
+      "Could your child have swallowed any medicine or eye drops?"
+    ]
+  },
+  "keyFacts": [
+    { "fact": "Anticholinergic toxicity presents with hyperthermia, dry flushed skin, mydriasis, tachycardia, urinary retention and delirium (the anticholinergic toxidrome).", "sources": ["S1"] },
+    { "fact": "Ophthalmic atropine can be absorbed systemically; children are especially susceptible to systemic toxicity.", "sources": ["S2", "S1"] },
+    { "fact": "Atropine is a muscarinic antagonist with strong anticholinergic activity.", "sources": ["S3"] }
+  ],
+  "sources": [
+    { "id": "S1", "citation": "Anticholinergic Toxicity. StatPearls. StatPearls Publishing.", "url": "https://www.statpearls.com/ArticleLibrary/viewarticle/30306" },
+    { "id": "S2", "citation": "Atropine sulfate ophthalmic solution, prescribing information (Warnings and precautions, Pediatric use). DailyMed, U.S. National Library of Medicine.", "url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=atropine+sulfate+ophthalmic" },
+    { "id": "S3", "citation": "Anticholinergic Medications. StatPearls. StatPearls Publishing.", "url": "https://www.ncbi.nlm.nih.gov/books/NBK555893/" }
+  ]
+}

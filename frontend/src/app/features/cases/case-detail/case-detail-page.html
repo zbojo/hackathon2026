@@ -1,0 +1,33 @@
+<a routerLink="/" class="back-link">← All cases</a>
+
+@if (patientCase.isLoading()) {
+  <p class="state-message">Loading case…</p>
+} @else if (patientCase.error()) {
+  <p class="state-message">Could not load this case.</p>
+} @else if (patientCase.value(); as patient) {
+  <section class="patient-header">
+    <div>
+      <span class="demographics">{{ patient.age }} y · {{ patient.sex }}</span>
+      <h2>{{ patient.title }}</h2>
+      <p class="complaint">{{ patient.chiefComplaint }}</p>
+    </div>
+    <a class="button" [routerLink]="['/cases', patient.id, 'analysis']">Ask House →</a>
+  </section>
+
+  <div class="layout">
+    <section class="card">
+      <h3>Medications</h3>
+      <app-medication-list [medications]="patient.medications" />
+    </section>
+
+    <section class="card timeline-card">
+      <h3>Timeline</h3>
+      <app-event-timeline [events]="patient.events" />
+    </section>
+
+    <section class="card labs-card">
+      <h3>Lab results</h3>
+      <app-lab-table [labs]="patient.labs" />
+    </section>
+  </div>
+}
