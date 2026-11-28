@@ -1,5 +1,6 @@
 using Hackathon.Application.CaseAnalysis;
 using Hackathon.Application.CaseAnalysis.Analyzers;
+using Hackathon.Application.Cases;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Hackathon.Application;
@@ -16,6 +17,7 @@ public static class DependencyInjection
 
         services.AddScoped<IClinicalReasoner, EvidenceOnlyReasoner>();
         services.AddScoped<CaseAnalysisService>();
+        services.AddScoped<CustomCaseService>();
 
         return services;
     }

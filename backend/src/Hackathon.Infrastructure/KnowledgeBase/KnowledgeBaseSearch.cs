@@ -21,4 +21,21 @@ internal sealed class KnowledgeBaseSearch(AppDbContext db) : IKnowledgeBaseSearc
             .Take(limit)
             .Select(e => e.Name)
             .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlySet<string>> FindExistingDrugIdsAsync(IReadOnlyCollection<string> drugIds, CancellationToken cancellationToken) =>
+        (await db.Drugs.AsNoTracking()
+            .Where(d => drugIds.Contains(d.Id))
+            .Select(d => d.Id)
+            .ToListAsync(cancellationToken))
+        .ToHashSet();
+
+    public async Task<IReadOnlySet<string>> FindExistingTermsAsync(IReadOnlyCollection<string> terms, CancellationToken cancellationToken)
+    {
+        var lowerTerms = terms.Select(t => t.ToLowerInvariant()).ToList();
+        var existing = await db.AdverseEffects.AsNoTracking()
+            .Where(e => lowerTerms.Contains(e.Name.ToLower()))
+            .Select(e => e.Name)
+            .ToListAsync(cancellationToken);
+        return existing.ToHashSet(StringComparer.OrdinalIgnoreCase);
+    }
 }

@@ -1,0 +1,74 @@
+@for (row of rows().controls; track row; let i = $index) {
+  <fieldset class="row" [formGroup]="row">
+    <div class="field">
+      <label [attr.for]="'lab-date-' + i">Date</label>
+      <input
+        [id]="'lab-date-' + i"
+        type="date"
+        formControlName="date"
+        [class.invalid]="error(row, i, 'date')"
+      />
+      @if (error(row, i, 'date'); as message) {
+        <small class="error">{{ message }}</small>
+      }
+    </div>
+    <div class="field wide">
+      <label [attr.for]="'lab-name-' + i">Test</label>
+      <input
+        [id]="'lab-name-' + i"
+        formControlName="name"
+        placeholder="Potassium"
+        [class.invalid]="error(row, i, 'name')"
+      />
+      @if (error(row, i, 'name'); as message) {
+        <small class="error">{{ message }}</small>
+      }
+    </div>
+    <div class="field narrow">
+      <label [attr.for]="'lab-value-' + i">Value</label>
+      <input
+        [id]="'lab-value-' + i"
+        type="number"
+        step="any"
+        formControlName="value"
+        [class.invalid]="error(row, i, 'value')"
+      />
+      @if (error(row, i, 'value'); as message) {
+        <small class="error">{{ message }}</small>
+      }
+    </div>
+    <div class="field narrow">
+      <label [attr.for]="'lab-unit-' + i">Unit</label>
+      <input
+        [id]="'lab-unit-' + i"
+        formControlName="unit"
+        placeholder="mmol/L"
+        [class.invalid]="error(row, i, 'unit')"
+      />
+      @if (error(row, i, 'unit'); as message) {
+        <small class="error">{{ message }}</small>
+      }
+    </div>
+    <div class="field narrow">
+      <label [attr.for]="'lab-low-' + i">Normal from</label>
+      <input
+        [id]="'lab-low-' + i"
+        type="number"
+        step="any"
+        formControlName="referenceLow"
+        [class.invalid]="error(row, i, 'referenceLow')"
+      />
+      @if (error(row, i, 'referenceLow'); as message) {
+        <small class="error">{{ message }}</small>
+      }
+    </div>
+    <div class="field narrow">
+      <label [attr.for]="'lab-high-' + i">Normal to</label>
+      <input [id]="'lab-high-' + i" type="number" step="any" formControlName="referenceHigh" />
+    </div>
+    <button type="button" class="remove" aria-label="Remove lab result" (click)="remove.emit(i)">
+      ✕
+    </button>
+  </fieldset>
+}
+<button type="button" class="button secondary" (click)="add.emit()">+ Add lab result</button>

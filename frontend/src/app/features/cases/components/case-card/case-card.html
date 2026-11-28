@@ -1,5 +1,10 @@
 <a class="card case-card" [routerLink]="['/cases', patientCase().id]">
-  <span class="demographics">{{ patientCase().age }} y · {{ patientCase().sex }}</span>
+  <span class="demographics">
+    {{ patientCase().age }} y · {{ patientCase().sex }}
+    @if (patientCase().isCustom) {
+      <span class="custom-badge">Your scenario</span>
+    }
+  </span>
   <h3>{{ patientCase().title }}</h3>
   <p>{{ patientCase().chiefComplaint }}</p>
 </a>

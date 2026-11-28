@@ -37,6 +37,11 @@ namespace Hackathon.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("chief_complaint");
 
+                    b.Property<string>("Origin")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("origin");
+
                     b.Property<string>("Sex")
                         .IsRequired()
                         .HasColumnType("text")

@@ -82,3 +82,39 @@ h3 {
 .state-message {
   color: var(--color-muted);
 }
+
+label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+input:not([type='checkbox']),
+select,
+textarea {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  font: inherit;
+  color: var(--color-text);
+
+  &:focus {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -1px;
+  }
+
+  &.invalid {
+    border-color: var(--color-danger);
+  }
+}
+
+.error {
+  color: var(--color-danger);
+  font-size: 0.75rem;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}

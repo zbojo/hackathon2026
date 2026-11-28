@@ -5,7 +5,7 @@ export interface Medication {
   drug: string;
   /** Knowledge-base id, for example "atropine". */
   drugId: string;
-  dose: string;
+  dose: string | null;
   start: string;
   end: string | null;
   reportedByPatient: boolean;

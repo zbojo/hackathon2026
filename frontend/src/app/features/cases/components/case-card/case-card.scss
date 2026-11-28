@@ -30,3 +30,12 @@
   letter-spacing: 0.04em;
   color: var(--color-accent);
 }
+
+.custom-badge {
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  font-weight: 700;
+}

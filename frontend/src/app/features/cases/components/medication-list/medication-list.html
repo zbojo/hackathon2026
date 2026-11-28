@@ -8,7 +8,10 @@
         }
       </div>
       <div class="details">
-        {{ medication.dose }} · since {{ medication.start | date: 'mediumDate' }}
+        @if (medication.dose) {
+          {{ medication.dose }} ·
+        }
+        since {{ medication.start | date: 'mediumDate' }}
         @if (medication.end) {
           until {{ medication.end | date: 'mediumDate' }}
         }

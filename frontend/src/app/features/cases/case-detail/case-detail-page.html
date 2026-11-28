@@ -11,8 +11,26 @@
       <h2>{{ patient.title }}</h2>
       <p class="complaint">{{ patient.chiefComplaint }}</p>
     </div>
-    <a class="button" [routerLink]="['/cases', patient.id, 'analysis']">Ask House →</a>
+    <div class="header-actions">
+      <a class="button secondary" routerLink="/cases/new" [queryParams]="{ from: patient.id }">
+        Use as template
+      </a>
+      @if (patient.isCustom) {
+        <button
+          type="button"
+          class="button secondary danger"
+          [disabled]="deleting()"
+          (click)="delete(patient.id)"
+        >
+          Delete
+        </button>
+      }
+      <a class="button" [routerLink]="['/cases', patient.id, 'analysis']">Ask House →</a>
+    </div>
   </section>
+  @if (deleteFailed()) {
+    <p class="error">The scenario could not be deleted. Try again.</p>
+  }
 
   <div class="layout">
     <section class="card">

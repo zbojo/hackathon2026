@@ -44,3 +44,13 @@
     grid-row: auto;
   }
 }
+
+.header-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.danger {
+  color: var(--color-danger);
+}

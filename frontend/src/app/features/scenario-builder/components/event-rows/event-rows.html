@@ -1,0 +1,59 @@
+@for (row of rows().controls; track row; let i = $index) {
+  <fieldset class="row" [formGroup]="row">
+    <div class="field">
+      <label [attr.for]="'event-date-' + i">Date</label>
+      <input
+        [id]="'event-date-' + i"
+        type="date"
+        formControlName="date"
+        [class.invalid]="error(row, i, 'date')"
+      />
+      @if (error(row, i, 'date'); as message) {
+        <small class="error">{{ message }}</small>
+      }
+    </div>
+    <div class="field">
+      <label [attr.for]="'event-type-' + i">Type</label>
+      <select [id]="'event-type-' + i" formControlName="type">
+        @for (type of types; track type) {
+          <option [value]="type">{{ type }}</option>
+        }
+      </select>
+    </div>
+    <div class="field wide">
+      <label [attr.for]="'event-description-' + i">What happened</label>
+      <input
+        [id]="'event-description-' + i"
+        formControlName="description"
+        placeholder="Ankle swelling"
+        [class.invalid]="error(row, i, 'description')"
+      />
+      @if (error(row, i, 'description'); as message) {
+        <small class="error">{{ message }}</small>
+      }
+    </div>
+    @if (takesTerm(row.controls.type.value)) {
+      <div class="field wide">
+        <label [attr.for]="'event-term-' + i">Medical term</label>
+        <app-autocomplete-input
+          [inputId]="'event-term-' + i"
+          [search]="searchTerms()"
+          [text]="row.controls.term.value"
+          [invalid]="!!error(row, i, 'term')"
+          placeholder="Search, e.g. oedema"
+          (picked)="pickTerm(row, $event)"
+        />
+        @if (error(row, i, 'term'); as message) {
+          <small class="error">{{ message }}</small>
+        }
+      </div>
+    }
+    <button type="button" class="remove" aria-label="Remove event" (click)="remove.emit(i)">
+      ✕
+    </button>
+  </fieldset>
+}
+<button type="button" class="button secondary" (click)="add.emit()">+ Add event</button>
+<p class="hint">
+  The analysis reads symptoms and lab findings that have a medical term. Add one finding per event.
+</p>

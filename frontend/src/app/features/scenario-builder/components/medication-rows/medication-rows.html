@@ -1,0 +1,58 @@
+@for (row of rows().controls; track row; let i = $index) {
+  <fieldset class="row" [formGroup]="row">
+    <div class="field wide">
+      <label [attr.for]="'drug-' + i">Drug</label>
+      <app-autocomplete-input
+        [inputId]="'drug-' + i"
+        [search]="searchDrugs()"
+        [text]="row.controls.drug.value"
+        [invalid]="!!error(row, i, 'drugId')"
+        placeholder="Search, e.g. amlodipine"
+        (picked)="pickDrug(row, $event)"
+      />
+      @if (error(row, i, 'drugId'); as message) {
+        <small class="error">{{ message }}</small>
+      }
+    </div>
+    <div class="field">
+      <label [attr.for]="'dose-' + i">Dose</label>
+      <input [id]="'dose-' + i" formControlName="dose" placeholder="10 mg once daily" />
+    </div>
+    <div class="field">
+      <label [attr.for]="'start-' + i">Started</label>
+      <input
+        [id]="'start-' + i"
+        type="date"
+        formControlName="start"
+        [class.invalid]="error(row, i, 'start')"
+      />
+      @if (error(row, i, 'start'); as message) {
+        <small class="error">{{ message }}</small>
+      }
+    </div>
+    <div class="field">
+      <label [attr.for]="'end-' + i">Stopped</label>
+      <input
+        [id]="'end-' + i"
+        type="date"
+        formControlName="end"
+        [class.invalid]="error(row, i, 'end')"
+      />
+      @if (error(row, i, 'end'); as message) {
+        <small class="error">{{ message }}</small>
+      }
+    </div>
+    <label class="checkbox">
+      <input type="checkbox" formControlName="reportedByPatient" />
+      Patient told the doctor
+    </label>
+    <button type="button" class="remove" aria-label="Remove medication" (click)="remove.emit(i)">
+      ✕
+    </button>
+  </fieldset>
+}
+<button type="button" class="button secondary" (click)="add.emit()">+ Add medication</button>
+<p class="hint">
+  Untick "Patient told the doctor" for something the patient hides: the analysis never sees it and
+  has to infer it.
+</p>
