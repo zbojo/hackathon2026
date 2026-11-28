@@ -1,65 +1,39 @@
 using System.Text.Json;
-using Anthropic;
-using Anthropic.Exceptions;
-using Anthropic.Models.Beta.Messages;
 using Hackathon.Application.CaseAnalysis;
 using Hackathon.Application.CaseAnalysis.Model;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 
 namespace Hackathon.Infrastructure.Reasoning;
 
 /// <summary>
 /// Junior names the obvious diagnosis from symptoms alone; House reviews the deterministic evidence and writes
 /// the rejection reasons and the verdict. Statuses and scores stay as the engine decided them.
-/// If Claude is unavailable the deterministic result is returned unchanged.
+/// If the LLM is unavailable or answers badly, the deterministic result is returned unchanged.
 /// </summary>
-internal sealed class ClaudeClinicalReasoner(AnthropicClient client, IOptions<ClaudeOptions> options, ILogger<ClaudeClinicalReasoner> logger)
-    : IClinicalReasoner
+internal sealed class LlmClinicalReasoner(ILlmJsonClient llm, ILogger<LlmClinicalReasoner> logger) : IClinicalReasoner
 {
-    private const int MaxOutputTokens = 4000;
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     public async Task<CaseAnalysisResult> ReviewAsync(CaseContext context, CaseAnalysisResult draft, CancellationToken cancellationToken)
     {
         try
         {
-            var junior = await AskAsync<JuniorAnswer>(ReasonerPrompts.Junior, JuniorInput(context), JuniorAnswer.Schema, Effort.Low, cancellationToken);
+            var junior = await AskAsync<JuniorAnswer>(ReasonerPrompts.Junior, JuniorInput(context), JuniorAnswer.Schema, ReasoningDepth.Quick, cancellationToken);
             var withJunior = WithJuniorDiagnosis(context, draft, junior);
-            var house = await AskAsync<HouseAnswer>(ReasonerPrompts.House, HouseInput(context, withJunior), HouseAnswer.Schema, Effort.Medium, cancellationToken);
+            var house = await AskAsync<HouseAnswer>(ReasonerPrompts.House, HouseInput(context, withJunior), HouseAnswer.Schema, ReasoningDepth.Careful, cancellationToken);
             return WithHouseReview(withJunior, house);
         }
-        catch (Exception exception) when (exception is AnthropicException or JsonException or InvalidOperationException)
+        catch (Exception exception) when (exception is LlmUnavailableException or JsonException)
         {
-            logger.LogWarning(exception, "Claude review failed; returning the evidence-only analysis");
+            logger.LogWarning(exception, "{Provider} review failed; returning the evidence-only analysis", llm.ProviderName);
             return draft;
         }
     }
 
-    private async Task<T> AskAsync<T>(string system, object input, Dictionary<string, JsonElement> schema, Effort effort, CancellationToken cancellationToken)
+    private async Task<T> AskAsync<T>(string system, object input, Dictionary<string, JsonElement> schema, ReasoningDepth depth, CancellationToken cancellationToken)
     {
-        var response = await client.Beta.Messages.Create(new MessageCreateParams
-        {
-            Model = options.Value.Model,
-            MaxTokens = MaxOutputTokens,
-            Betas = ["server-side-fallback-2026-07-01"],
-            Fallbacks = new Default(),
-            System = system,
-            OutputConfig = new BetaOutputConfig
-            {
-                Effort = effort,
-                Format = new BetaJsonOutputFormat { Schema = schema },
-            },
-            Messages = [new BetaUserMessageParam { Content = JsonSerializer.Serialize(input, Json) }],
-        }, cancellationToken);
-
-        if (response.StopReason == "refusal")
-        {
-            throw new InvalidOperationException("Claude declined the request.");
-        }
-
-        var text = string.Concat(response.Content.Select(b => b.Value).OfType<BetaTextBlock>().Select(t => t.Text));
-        return JsonSerializer.Deserialize<T>(text, Json) ?? throw new JsonException("Claude returned an empty answer.");
+        var text = await llm.AskAsync(system, JsonSerializer.Serialize(input, Json), schema, depth, cancellationToken);
+        return JsonSerializer.Deserialize<T>(text, Json) ?? throw new JsonException($"{llm.ProviderName} returned an empty answer.");
     }
 
     private static object JuniorInput(CaseContext context) => new
@@ -67,6 +41,7 @@ internal sealed class ClaudeClinicalReasoner(AnthropicClient client, IOptions<Cl
         context.Case.Age,
         context.Case.Sex,
         context.Case.ChiefComplaint,
+        teamImpression = context.WorkingDiagnoses.FirstOrDefault()?.Description,
         findings = context.Findings.Select(f => new { date = f.Date, f.Description }),
         labs = context.Case.Labs.Select(l => new { l.Name, l.Value, l.Unit, l.ReferenceLow, l.ReferenceHigh }),
     };
@@ -113,7 +88,9 @@ internal sealed class ClaudeClinicalReasoner(AnthropicClient client, IOptions<Cl
 
     private static CaseAnalysisResult WithHouseReview(CaseAnalysisResult draft, HouseAnswer house)
     {
-        var reasons = house.DiseaseRejections.ToDictionary(r => r.Title, r => r.Reason, StringComparer.OrdinalIgnoreCase);
+        var reasons = house.DiseaseRejections
+            .DistinctBy(r => r.Title, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(r => r.Title, r => r.Reason, StringComparer.OrdinalIgnoreCase);
         Hypothesis Review(Hypothesis h) =>
             h.Kind == HypothesisKind.Disease && h.Status == HypothesisStatus.Rejected && reasons.TryGetValue(h.Title, out var reason)
                 ? h with { RejectionReason = reason }
