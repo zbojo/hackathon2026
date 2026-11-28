@@ -14,7 +14,6 @@
   "events": [
     { "date": "2025-06-20", "type": "prescription", "description": "Amitriptyline 25 mg started for neuropathic pain", "term": null },
     { "date": "2025-10-03", "type": "prescription", "description": "Oxybutynin 5 mg started for overactive bladder", "term": null },
-    { "date": "2025-12-01", "type": "prescription", "description": "Over-the-counter diphenhydramine sleep aid started; not mentioned by the patient, found later by his daughter", "term": null },
     { "date": "2026-01-15", "type": "symptom", "description": "Forgetfulness", "term": "Memory impairment" },
     { "date": "2026-01-15", "type": "symptom", "description": "Disorientation in the evening", "term": "Disorientation" },
     { "date": "2026-01-15", "type": "symptom", "description": "Dry mouth", "term": "Dry mouth" },

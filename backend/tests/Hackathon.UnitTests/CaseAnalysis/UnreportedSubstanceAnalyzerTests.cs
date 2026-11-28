@@ -41,7 +41,7 @@ public class UnreportedSubstanceAnalyzerTests
     }
 
     [Fact]
-    public void ToxidromeFullyExplainedByReportedDrugs_NeedsNoHiddenSubstance()
+    public void ToxidromeFullyExplainedByRecentDrugs_OnlySuggestsAContributorToAskAbout()
     {
         var knowledge = SerotoninKnowledge()
             .SideEffect("sertraline", "Agitation").SideEffect("sertraline", "Tremor").SideEffect("sertraline", "Hyperreflexia")
@@ -51,7 +51,11 @@ public class UnreportedSubstanceAnalyzerTests
             .Symptom("Agitation", 40).Symptom("Tremor", 40).Symptom("Hyperreflexia", 41)
             .With(knowledge);
 
-        Assert.Empty(_analyzer.Analyze(context));
+        var contributor = Assert.Single(_analyzer.Analyze(context));
+
+        Assert.True(contributor.IsContributingFactor);
+        Assert.StartsWith("Possible contributor", contributor.Title);
+        Assert.Equal(["Do you take st-john-s-wort?"], contributor.QuestionsForPatient);
     }
 
     [Fact]

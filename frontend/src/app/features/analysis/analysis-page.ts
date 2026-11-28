@@ -6,7 +6,7 @@ import { CascadeGraph } from './components/cascade-graph/cascade-graph';
 import { EvidenceChain } from './components/evidence-chain/evidence-chain';
 import { HouseWhiteboard } from './components/house-whiteboard/house-whiteboard';
 import { PatientQuestions } from './components/patient-questions/patient-questions';
-import { findConfirmed, orderForReveal } from './reveal-order';
+import { findConfirmed, orderForReveal, selectForBoard } from './reveal-order';
 
 /** Pause between two hypotheses appearing on the whiteboard; long enough to read the rejection. */
 const REVEAL_INTERVAL_MS = 2500;
@@ -34,7 +34,7 @@ export class AnalysisPage {
   });
 
   private readonly orderedHypotheses = computed(() =>
-    orderForReveal(this.analysis.value()?.hypotheses ?? []),
+    orderForReveal(selectForBoard(this.analysis.value()?.hypotheses ?? [])),
   );
   private readonly revealedCount = signal(0);
   private readonly replayRequests = signal(0);

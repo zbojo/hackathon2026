@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { CaseAnalysis } from '../models/case-analysis';
@@ -10,8 +10,12 @@ import { PatientCase } from '../models/patient-case';
 export class CasesService {
   private readonly http = inject(HttpClient);
 
-  getCases(): Observable<CaseSummary[]> {
-    return this.http.get<CaseSummary[]>('/api/cases');
+  /** Demo cases plus the custom scenarios named by id; the API never lists anyone else's scenarios. */
+  getCases(customCaseIds: readonly string[] = []): Observable<CaseSummary[]> {
+    const params = customCaseIds.length
+      ? new HttpParams().set('ids', customCaseIds.join(','))
+      : undefined;
+    return this.http.get<CaseSummary[]>('/api/cases', { params });
   }
 
   getCase(id: string): Observable<PatientCase> {

@@ -20,6 +20,9 @@ public sealed class UnreportedSubstanceAnalyzer : IHypothesisAnalyzer
     /// <summary>Label support for a substance with no label data at all: missing data is neither for nor against it.</summary>
     private const double NeutralLabelSupport = 0.5;
 
+    /// <summary>Low on purpose: a contributor is something to ask about, never the confirmed cause.</summary>
+    private const double ContributorScore = 0.3;
+
     public IEnumerable<Hypothesis> Analyze(CaseContext context)
     {
         var reportedDrugIds = context.Medications.Select(m => m.DrugId).ToHashSet();
@@ -37,21 +40,39 @@ public sealed class UnreportedSubstanceAnalyzer : IHypothesisAnalyzer
             }
 
             var unexplained = matched.Where(t => !PlausiblyExplainedByRecord(context, t)).ToList();
-            if (unexplained.Count == 0)
-            {
-                continue;
-            }
-
             var candidates = context.Knowledge.UnreportedSubstances
                 .Where(s => s.ToxidromeId == toxidrome.Id && !reportedDrugIds.Contains(s.SubstanceId))
                 .Where(s => s.RequiresDrugClass is null || RequiredDrug(context, s) is not null);
 
             foreach (var substance in candidates)
             {
-                yield return ToHypothesis(context, toxidrome, substance, matched, unexplained, unlistedPrescriptions);
+                yield return unexplained.Count == 0
+                    ? ToContributor(toxidrome, substance, matched)
+                    : ToHypothesis(context, toxidrome, substance, matched, unexplained, unlistedPrescriptions);
             }
         }
     }
+
+    /// <summary>
+    /// The recorded drugs already explain the pattern, but a hidden substance could be adding to it,
+    /// so the doctor should still ask. Never confirmed, never ruled out.
+    /// </summary>
+    private static Hypothesis ToContributor(Toxidrome toxidrome, UnreportedSubstance substance, List<string> matched) => new()
+    {
+        Title = $"Possible contributor: unreported {substance.DisplayName}",
+        Kind = HypothesisKind.UnreportedSubstance,
+        Score = ContributorScore,
+        IsContributingFactor = true,
+        SuspectedDrugIds = [substance.SubstanceId],
+        ExplainedFindings = matched,
+        Evidence =
+        [
+            new($"{matched.Count} findings match the {toxidrome.Name.ToLowerInvariant()}: {string.Join(", ", matched)}", EvidenceSource.Toxidrome, toxidrome.Reference),
+            new("The recorded medications already explain these findings; this substance would add to them", EvidenceSource.Sider),
+            new(substance.Mechanism, EvidenceSource.Toxidrome, substance.Reference),
+        ],
+        QuestionsForPatient = [substance.Question],
+    };
 
     private static Hypothesis ToHypothesis(
         CaseContext context,

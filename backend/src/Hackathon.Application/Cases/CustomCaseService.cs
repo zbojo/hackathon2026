@@ -7,7 +7,6 @@ namespace Hackathon.Application.Cases;
 public sealed class CustomCaseService(ICaseRepository cases, IKnowledgeBaseSearch knowledgeBase)
 {
     public const string IdPrefix = "custom-";
-    private const int IdSuffixLength = 8;
 
     public async Task<CaseCreationResult> CreateAsync(CreateCaseRequest request, CancellationToken cancellationToken)
     {
@@ -67,7 +66,8 @@ public sealed class CustomCaseService(ICaseRepository cases, IKnowledgeBaseSearc
 
     private static PatientCase ToPatientCase(CreateCaseRequest request) => new()
     {
-        Id = IdPrefix + Guid.NewGuid().ToString("N")[..IdSuffixLength],
+        // A full GUID: the id is what lets its creator find the scenario again, so it must not be guessable.
+        Id = IdPrefix + Guid.NewGuid().ToString("N"),
         Title = request.Title.Trim(),
         Age = request.Age,
         Sex = request.Sex,

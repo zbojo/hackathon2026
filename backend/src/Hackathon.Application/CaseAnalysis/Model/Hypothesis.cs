@@ -19,6 +19,9 @@ public sealed record Hypothesis
     public string? RejectionReason { get; init; }
     public IReadOnlyList<string> QuestionsForPatient { get; init; } = [];
 
+    /// <summary>Something that may add to the confirmed cause rather than replace it; stays open so the doctor asks about it.</summary>
+    public bool IsContributingFactor { get; init; }
+
     /// <summary>The chain in order for prescribing cascades; null for every other kind.</summary>
     public IReadOnlyList<CascadeNode>? Cascade { get; init; }
 }

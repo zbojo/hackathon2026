@@ -29,6 +29,23 @@ public class InteractionAnalyzerTests
     }
 
     [Fact]
+    public void FindingsFormingAToxidrome_NameWhatTheInteractionCaused()
+    {
+        var knowledge = StatinMacrolide(InteractionLevel.Major).Toxidrome("drug-induced myopathy", 2, "Myalgia", "Chromaturia").Build();
+        var context = new TestCase()
+            .Takes("simvastatin", startDay: 0)
+            .Takes("clarithromycin", startDay: 100, endDay: 110)
+            .Symptom("Myalgia", day: 104)
+            .Symptom("Chromaturia", day: 105)
+            .With(knowledge);
+
+        var hypothesis = Assert.Single(_analyzer.Analyze(context));
+
+        Assert.EndsWith("→ drug-induced myopathy", hypothesis.Title);
+        Assert.Contains(hypothesis.Evidence, e => e.Source == EvidenceSource.Toxidrome);
+    }
+
+    [Fact]
     public void MinorInteraction_IsIgnored()
     {
         var context = new TestCase()
