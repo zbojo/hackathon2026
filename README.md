@@ -1,1 +1,145 @@
-# hackathon2026
+# Read Between The Pills
+
+**Team Everybody Lies** · Hackathon 2026 · Challenge #2 "Dr. House"
+
+> *"You're four diagnoses deep because you were looking for a disease. The cause is the patient's medication, and one pill they never told you about."*
+
+Live: https://ca-hackathon2026-web.ambitiousgrass-e0609ff1.polandcentral.azurecontainerapps.io
+
+## The idea
+
+Adverse drug reactions are among the most common causes of hospital admissions, especially in older patients on five or more medications, and they are routinely mistaken for a new disease. Read Between The Pills takes a patient's medications, symptom timeline and labs, states the obvious diagnosis, tears it down, and finds the hidden drug-related cause with a step-by-step evidence chain.
+
+It looks for four kinds of hidden cause:
+
+1. **Prescribing cascade.** Drug A causes a side effect, the side effect is read as a new disease and treated with drug B, which causes the next problem. Example: amlodipine → ankle oedema → furosemide → low potassium → arrhythmia.
+2. **Drug–drug interaction.** Each drug is fine alone; the combination is not.
+3. **Cumulative burden.** Several mild drugs add up, for example anticholinergic burden in an elderly patient: confusion, falls, racing heart.
+4. **"Everybody lies": the unreported substance.** When the symptoms form a known pattern (serotonin syndrome, anticholinergic toxidrome, …) that nothing in the record explains, the system infers what the patient probably did not report (St John's wort, OTC sleep aids, eye drops, grapefruit, alcohol) and tells the doctor which questions to ask.
+
+How it maps to the judging criteria:
+
+| Criterion | Weight | Our answer |
+|---|---|---|
+| Accuracy in finding the hidden cause | 35 % | Deterministic analyzers over real drug datasets + a **benchmark**: 100 synthetic patients with a known injected hidden cause, top-1 / top-3 accuracy vs. a plain LLM baseline |
+| Overcoming bias & hypotheses | 25 % | **Junior vs. House**: Junior states the obvious diagnosis, House attacks every hypothesis; the **House whiteboard** crosses them out live with the reason |
+| Explainability | 20 % | **Evidence chain** where every link has a source: drug label (SIDER), report statistics (FAERS), timeline event, Naranjo causality score |
+| Technical execution | 20 % | Clean Architecture .NET API, Angular, PostgreSQL, Docker, CI/CD to Azure, all deployed |
+
+This is a decision-support prototype on synthetic data, not a medical diagnosis tool.
+
+### Data sources
+
+| Dataset | Used for |
+|---|---|
+| SIDER | drug → adverse effects from drug labels, with frequency |
+| openFDA FAERS (API) | real-world adverse event reports, signal strength (PRR / ROR) |
+| OFFSIDES / TWOSIDES (nSIDES) | off-label side effects and side effects of drug pairs |
+| DDInter | drug–drug interactions with severity |
+| RxNorm (RxNav API) | normalising drug names |
+| WHO ATC, Anticholinergic Burden Scale, Beers criteria | drug classes, burden scores, risky drugs in the elderly |
+| Synthea | synthetic patients with medications, labs and timelines |
+
+Sources and licences of everything we import are listed in `data/README.md`.
+
+## Architecture
+
+```
+Angular (web)  ──/api──▶  .NET API  ──▶  PostgreSQL (drug knowledge base + patients)
+                              │
+                              ├─ deterministic analyzers: cascades, interactions, burden, timeline + Naranjo, unreported substance
+                              └─ Claude API: Junior / House reasoning and the written explanation, only over evidence from the analyzers
+```
+
+Repository layout, architecture and coding rules are in [CLAUDE.md](CLAUDE.md).
+
+## Running it
+
+Requirements: Docker, .NET 10 SDK, Node.js ≥ 22.22.3 or ≥ 24.15.0.
+
+```
+cp .env.example .env
+docker compose up -d --build        # web http://localhost:4200, api http://localhost:5080
+```
+
+Local development with hot reload:
+
+```
+docker compose up -d db                                     # only Postgres
+cd backend && dotnet run --project src/Hackathon.Api        # http://localhost:5080
+cd frontend && npm install && npm start                     # http://localhost:4200
+```
+
+Tests: `cd backend && dotnet test Hackathon.slnx` and `cd frontend && npx ng test --watch=false`.
+
+## Git workflow
+
+Work on your own branch (`develop/martin`, `develop/markus`) → pull request to `integration` → pull request to `main`. Every merge to `main` deploys to Azure.
+
+## API contract
+
+Agree on this first so frontend and backend can work in parallel. The frontend mocks it until the backend endpoint exists.
+
+`GET /api/cases` → list of patient cases (`id`, `title`, `age`, `sex`, `chiefComplaint`).
+
+`GET /api/cases/{id}` → full case: `medications[]` (drug, dose, start, end, reportedByPatient), `events[]` (date, type: symptom | lab | diagnosis | prescription, description), `labs[]`.
+
+`POST /api/cases/{id}/analysis` →
+
+```json
+{
+  "obviousHypothesis": { "title": "Viral infection", "confidence": 0.62 },
+  "hypotheses": [
+    {
+      "title": "Anticholinergic toxicity from atropine eye drops",
+      "kind": "cascade | interaction | burden | unreportedSubstance | disease",
+      "status": "confirmed | rejected | open",
+      "score": 0.87,
+      "rejectionReason": null,
+      "evidence": [
+        { "step": "Atropine eye drops started 2 days before onset", "source": "timeline", "reference": "event:prescription:2026-03-02" },
+        { "step": "Tachycardia, mydriasis, hyperthermia: anticholinergic triad", "source": "SIDER", "reference": "C0039231" },
+        { "step": "Naranjo score 7 (probable)", "source": "naranjo", "reference": null }
+      ]
+    }
+  ],
+  "questionsForPatient": ["Do you use any eye drops or over-the-counter sleep aids?"],
+  "disclaimer": "Decision support on synthetic data, not a medical diagnosis."
+}
+```
+
+## Who does what
+
+Each task has a prompt you can paste into Claude Code from the repo root. Work through them in order; tick them off here when done.
+
+### Martin: data, analysis engine, API
+
+- [ ] **M1. Domain model and database**
+  > Read CLAUDE.md and README.md. Design the domain model and PostgreSQL schema for Read Between The Pills: drugs (with ATC code and anticholinergic burden score), adverse effects, drug→effect links with frequency and source, drug–drug interactions with severity, patients, medications (with `reportedByPatient`), timeline events and lab results. Implement entities in Hackathon.Domain, EF Core configurations in Infrastructure/Persistence/Configurations, and the first migration. Add unit tests for domain rules.
+- [ ] **M2. Import the drug datasets**
+  > Read CLAUDE.md. Write an import for SIDER, DDInter (or TWOSIDES), the WHO ATC classes and the Anticholinergic Burden Scale into our PostgreSQL schema. Normalise drug names to RxNorm. Keep it to the ~300 most common drugs so it stays fast. Document each source, version and licence in data/README.md. Check licences before downloading and tell me if something is not allowed.
+- [ ] **M3. Analysis engine**
+  > Read CLAUDE.md and the API contract in README.md. In Application/CaseAnalysis implement independent analyzers behind one interface: PrescribingCascadeAnalyzer, InteractionAnalyzer, AnticholinergicBurdenAnalyzer, TimelineCausalityAnalyzer (Naranjo score) and UnreportedSubstanceAnalyzer. Each returns hypotheses with an evidence chain whose every step names its source. Pure logic, fully unit-tested, no LLM.
+- [ ] **M4. Analysis endpoint with Junior vs. House**
+  > Read CLAUDE.md and the API contract in README.md. Implement GET /api/cases, GET /api/cases/{id} and POST /api/cases/{id}/analysis. Add a Claude API client behind an interface in Application (implementation in Infrastructure, API key from configuration). "Junior" states the obvious diagnosis from symptoms only; "House" receives the analyzers' evidence and must reject or confirm each hypothesis with a reason. The LLM may only use evidence the analyzers returned. Return exactly the contract shape.
+- [ ] **M5. Benchmark**
+  > Read CLAUDE.md. Build a benchmark that generates 100 synthetic patients (base them on Synthea output) and injects one known hidden cause into each (cascade, interaction, burden or unreported substance), plus noise: unrelated symptoms, missing labs, misspelled drug names. Run our analysis and a plain-LLM baseline over them and report top-1 and top-3 accuracy per cause type as JSON and a markdown table.
+
+### Markus: frontend, demo cases, presentation
+
+- [ ] **K1. Case list and patient detail**
+  > Read CLAUDE.md and the API contract in README.md. Create the TypeScript models in core/models matching the contract, a CasesService in core/, and a mock that returns two sample cases until the backend is ready. Build features/cases with a case list and a patient detail page showing medications (highlight unreported ones) and a vertical timeline of events.
+- [ ] **K2. House whiteboard**
+  > Read CLAUDE.md and the API contract in README.md. Build features/analysis with a "House whiteboard": a whiteboard-style board that shows the obvious hypothesis first, then reveals each hypothesis one by one and crosses out the rejected ones with their rejection reason (animated, like a marker strike-through), ending on the confirmed hidden cause. Presentational components only take inputs; the container calls the analysis endpoint.
+- [ ] **K3. Evidence chain and cascade graph**
+  > Read CLAUDE.md and the API contract in README.md. Show the confirmed hypothesis as an evidence chain (step → step → conclusion, each step with its source badge: SIDER, FAERS, timeline, Naranjo). For cascade hypotheses draw a small graph drug → side effect → new prescription → next side effect. Add the "Questions to ask the patient" panel.
+- [ ] **K4. Hero demo cases**
+  > Read CLAUDE.md and README.md. Write 5 hand-made demo cases as JSON in data/demo-cases/, each with a convincing obvious diagnosis and a hidden drug cause: atropine eye drops (anticholinergic toxicity), amlodipine→furosemide cascade, SSRI + unreported St John's wort (serotonin syndrome), elderly patient with high anticholinergic burden incl. an OTC sleep aid, and a statin + clarithromycin interaction (myopathy). Base every medical fact on a citable source and list it in the case file.
+- [ ] **K5. Pitch**
+  > Read README.md. Draft a 3-minute pitch for Read Between The Pills: hook, the 78-year-old patient demo flow (Junior's obvious diagnosis → House whiteboard → cascade → "everybody lies" twist → evidence chain), the benchmark slide, and how we score on each judging criterion.
+
+### Together
+
+- Agree the API contract above before starting M4 and K1.
+- Junior and House prompts (M4) reviewed by both.
+- Rehearse the demo on the deployed Azure version, not localhost.
