@@ -97,7 +97,7 @@ Besides the five demo patients you can write your own patient and see if House f
 5. Add lab results if you want; they are optional.
 6. Click **Save scenario**, then **Ask House →**.
 
-Your scenarios are marked "Your scenario" on the case list and are kept when the app restarts. Only your own scenarios can be deleted; the demo cases come from `data/demo-cases/`. Use made-up patients only, never real patient data.
+Your scenarios are marked "Your scenario" on the case list and are kept when the app restarts. Only the browser that created a scenario lists it; share its link to show it to someone else. Only your own scenarios can be deleted; the demo cases come from `data/demo-cases/`. Use made-up patients only, never real patient data.
 
 ## Git workflow
 
@@ -109,7 +109,7 @@ Implemented and live; frontend models in `frontend/src/app/core/models/` match i
 
 | Endpoint | Returns |
 |---|---|
-| `GET /api/cases` | `[{ id, title, age, sex, chiefComplaint, isCustom }]`; `isCustom` is true for scenarios created in the app |
+| `GET /api/cases?ids=` | `[{ id, title, age, sex, chiefComplaint, isCustom }]`: every demo case plus the custom scenarios whose ids are listed (comma-separated). The browser remembers the ids of the scenarios it created, so on the public deployment nobody sees anyone else's scenarios |
 | `GET /api/cases/{id}` | the summary fields plus `medications[]` (`drug, drugId, dose, start, end, reportedByPatient`), `events[]` (`date, type: symptom\|lab\|diagnosis\|prescription, description, term`), `labs[]` (`date, name, value, unit, referenceLow, referenceHigh`) |
 | `POST /api/cases` | creates a scenario: the body is a full case without `id` and `isCustom`. `201` with the stored case (id `custom-…`), or `400` ValidationProblem with `errors` keyed by field, for example `medications[0].drugId`. Drug ids and terms must exist in the knowledge base, and at least one symptom or lab event needs a `term` |
 | `DELETE /api/cases/{id}` | `204`; only scenarios created in the app can be deleted (`403` for demo cases) |

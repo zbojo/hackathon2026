@@ -5,6 +5,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { CasesService } from '../../core/cases/cases.service';
+import { MyScenariosStore } from '../../core/cases/my-scenarios.store';
 import { KnowledgeBaseService } from '../../core/knowledge-base/knowledge-base.service';
 import { isValidationProblem } from '../../core/models/validation-problem';
 import { AutocompleteSearch } from '../../shared/autocomplete-input/autocomplete-option';
@@ -32,6 +33,7 @@ export class ScenarioBuilderPage {
   private readonly casesService = inject(CasesService);
   private readonly knowledgeBase = inject(KnowledgeBaseService);
   private readonly router = inject(Router);
+  private readonly myScenarios = inject(MyScenariosStore);
 
   /** Bound from the `?from=` query parameter: the id of a case to copy. */
   readonly from = input<string>();
@@ -112,7 +114,10 @@ export class ScenarioBuilderPage {
 
     this.saving.set(true);
     this.casesService.createCase(toCreateCaseRequest(form)).subscribe({
-      next: (created) => this.router.navigate(['/cases', created.id]),
+      next: (created) => {
+        this.myScenarios.add(created.id);
+        this.router.navigate(['/cases', created.id]);
+      },
       error: (response: HttpErrorResponse) => {
         this.saving.set(false);
         if (isValidationProblem(response.error)) {

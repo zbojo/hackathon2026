@@ -2,6 +2,7 @@ import { Component, inject, input, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { CasesService } from '../../../core/cases/cases.service';
+import { MyScenariosStore } from '../../../core/cases/my-scenarios.store';
 import { EventTimeline } from '../components/event-timeline/event-timeline';
 import { LabTable } from '../components/lab-table/lab-table';
 import { MedicationList } from '../components/medication-list/medication-list';
@@ -15,6 +16,7 @@ import { MedicationList } from '../components/medication-list/medication-list';
 export class CaseDetailPage {
   private readonly casesService = inject(CasesService);
   private readonly router = inject(Router);
+  private readonly myScenarios = inject(MyScenariosStore);
 
   /** Bound from the `:id` route parameter. */
   readonly id = input.required<string>();
@@ -34,7 +36,10 @@ export class CaseDetailPage {
     this.deleting.set(true);
     this.deleteFailed.set(false);
     this.casesService.deleteCase(id).subscribe({
-      next: () => this.router.navigate(['/']),
+      next: () => {
+        this.myScenarios.remove(id);
+        this.router.navigate(['/']);
+      },
       error: () => {
         this.deleting.set(false);
         this.deleteFailed.set(true);
