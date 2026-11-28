@@ -216,9 +216,19 @@ Implemented and live; frontend models in `frontend/src/app/core/models/` match i
 - `cascade` is `null` except for `kind: "cascade"`, where it lists the chain in order (`drug` and `adverseEffect` nodes); the UI draws it as a graph.
 - `obviousHypothesis` is Junior's diagnosis with a `confidence` when Claude is configured; without Claude it is the first working diagnosis in the case and `confidence`, `reasoning` and `verdict` are `null`.
 
-### Claude (Junior and House)
+### AI layer: Junior and House
 
-Set `ANTHROPIC_API_KEY` in `.env` (Docker) or `Claude__ApiKey` (local run, Azure secret). The model is `claude-opus-5-5`, with server-side refusal fallback on. Without a key the analysis still works, evidence-only. Claude only rewords and explains: which hypothesis is confirmed, the scores and the evidence always come from the deterministic engine.
+Junior backs the team's working diagnosis (or proposes one) with a confidence; House reviews the engine's evidence, writes why each disease hypothesis fails and gives the verdict. Which hypothesis is confirmed, the scores and the evidence always come from the deterministic engine; the prompts forbid adding facts, mechanisms or treatment advice.
+
+The provider is picked from the configured key:
+
+| Key (`.env` for Docker, `__` form for a local run or Azure secret) | Provider |
+|---|---|
+| `ANTHROPIC_API_KEY` / `Claude__ApiKey` | Claude `claude-opus-5-5` |
+| `PERUN_API_KEY` / `Perun__ApiKey` | PERUN supercomputer, TU Košice (`gpt-oss-120b`, OpenAI-compatible API); key from start.telit-hackathon2026.com |
+| neither | evidence only: `confidence`, `reasoning` and `verdict` are `null` |
+
+If the provider fails or answers with unusable JSON, the analysis falls back to evidence only instead of failing.
 
 ## Who does what
 
