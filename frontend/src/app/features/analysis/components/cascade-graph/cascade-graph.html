@@ -1,0 +1,13 @@
+<ol class="cascade">
+  @for (node of nodes(); track $index; let last = $last) {
+    <li class="node" [attr.data-type]="node.type">
+      <span class="node-type">{{ node.type === 'drug' ? 'Drug' : 'Side effect' }}</span>
+      {{ node.label }}
+    </li>
+    @if (!last) {
+      <li class="arrow" aria-hidden="true">
+        <span>{{ cascadeRelation(node, nodes()[$index + 1]) }}</span>
+      </li>
+    }
+  }
+</ol>

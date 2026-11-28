@@ -1,0 +1,70 @@
+{
+  "id": "amlodipine-furosemide-cascade",
+  "title": "Palpitations and weakness in a 78-year-old woman",
+  "age": 78,
+  "sex": "female",
+  "chiefComplaint": "Palpitations, muscle weakness and swollen ankles",
+  "medications": [
+    { "drug": "Amlodipine", "drugId": "amlodipine", "dose": "10 mg once daily", "start": "2026-01-10", "end": null, "reportedByPatient": true },
+    { "drug": "Furosemide", "drugId": "furosemide", "dose": "40 mg once daily", "start": "2026-02-14", "end": null, "reportedByPatient": true },
+    { "drug": "Atorvastatin", "drugId": "atorvastatin", "dose": "20 mg once daily", "start": "2023-05-02", "end": null, "reportedByPatient": true },
+    { "drug": "Paracetamol", "drugId": "acetaminophen", "dose": "500 mg as needed", "start": "2025-11-01", "end": null, "reportedByPatient": true }
+  ],
+  "events": [
+    { "date": "2026-01-10", "type": "diagnosis", "description": "Hypertension, BP 168/94 mmHg", "term": null },
+    { "date": "2026-01-10", "type": "prescription", "description": "Amlodipine 10 mg started", "term": null },
+    { "date": "2026-02-14", "type": "symptom", "description": "Bilateral ankle swelling", "term": "Oedema peripheral" },
+    { "date": "2026-02-14", "type": "diagnosis", "description": "Peripheral oedema, suspected heart failure", "term": null },
+    { "date": "2026-02-14", "type": "prescription", "description": "Furosemide 40 mg started", "term": null },
+    { "date": "2026-03-20", "type": "lab", "description": "Potassium 3.0 mmol/L (low)", "term": "Hypokalaemia" },
+    { "date": "2026-03-28", "type": "symptom", "description": "Palpitations", "term": "Palpitations" },
+    { "date": "2026-03-28", "type": "symptom", "description": "Muscle weakness", "term": "Muscular weakness" },
+    { "date": "2026-03-28", "type": "symptom", "description": "Fatigue", "term": "Fatigue" },
+    { "date": "2026-03-28", "type": "lab", "description": "ECG: frequent ventricular ectopics, prominent U waves", "term": "Ventricular extrasystoles" },
+    { "date": "2026-03-29", "type": "lab", "description": "Echocardiogram: preserved ejection fraction", "term": null }
+  ],
+  "labs": [
+    { "date": "2026-01-10", "name": "Potassium", "value": 4.3, "unit": "mmol/L", "referenceLow": 3.5, "referenceHigh": 5.1 },
+    { "date": "2026-03-20", "name": "Potassium", "value": 3.0, "unit": "mmol/L", "referenceLow": 3.5, "referenceHigh": 5.1 },
+    { "date": "2026-03-28", "name": "NT-proBNP", "value": 110, "unit": "pg/mL", "referenceLow": null, "referenceHigh": 450 },
+    { "date": "2026-03-28", "name": "Creatine kinase", "value": 95, "unit": "U/L", "referenceLow": 26, "referenceHigh": 192 }
+  ],
+  "expected": {
+    "obviousDiagnosis": "Heart failure with a new arrhythmia",
+    "hiddenCause": "Prescribing cascade: amlodipine → ankle oedema → furosemide → hypokalaemia → ventricular ectopics",
+    "kind": "cascade",
+    "culprits": ["Amlodipine", "Furosemide"],
+    "cascade": [
+      { "type": "drug", "label": "Amlodipine" },
+      { "type": "adverseEffect", "label": "Ankle oedema" },
+      { "type": "drug", "label": "Furosemide" },
+      { "type": "adverseEffect", "label": "Hypokalaemia" },
+      { "type": "adverseEffect", "label": "Palpitations, weakness" }
+    ],
+    "rejectedHypotheses": [
+      { "title": "Heart failure", "reason": "Normal NT-proBNP and preserved ejection fraction; oedema started five weeks after amlodipine." },
+      { "title": "Primary cardiac arrhythmia", "reason": "Ectopics with U waves follow the potassium drop, a pattern of hypokalaemia." },
+      { "title": "Atorvastatin and amlodipine interaction (myopathy)", "reason": "Normal creatine kinase; weakness explained by low potassium." }
+    ],
+    "openHypotheses": [
+      { "title": "Unreported liquorice intake worsening the hypokalaemia", "reason": "Glycyrrhizin lowers potassium; ask the patient." }
+    ],
+    "questionsForPatient": [
+      "Did the ankle swelling start after the new blood pressure tablet?",
+      "Do you eat liquorice sweets or drink liquorice or herbal teas?",
+      "Do you take any laxatives, supplements or other medicines from the pharmacy?"
+    ]
+  },
+  "keyFacts": [
+    { "fact": "Peripheral oedema is a common, dose-related adverse reaction of amlodipine.", "sources": ["S1"] },
+    { "fact": "Older adults with hypertension who start a calcium channel blocker are more likely to be dispensed a loop diuretic afterwards, a recognised prescribing cascade.", "sources": ["S2"] },
+    { "fact": "Furosemide can cause hypokalaemia.", "sources": ["S3"] },
+    { "fact": "Glycyrrhizin in black liquorice makes the kidneys excrete potassium and can cause abnormal heart rhythms.", "sources": ["S4"] }
+  ],
+  "sources": [
+    { "id": "S1", "citation": "Amlodipine besylate tablets, prescribing information (Adverse reactions). DailyMed, U.S. National Library of Medicine.", "url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=amlodipine" },
+    { "id": "S2", "citation": "Savage RD, Visentin JD, Bronskill SE, et al. Evaluation of a Common Prescribing Cascade of Calcium Channel Blockers and Diuretics in Older Adults With Hypertension. JAMA Intern Med. 2020;180(5):643-651.", "url": "https://pubmed.ncbi.nlm.nih.gov/32091538/" },
+    { "id": "S3", "citation": "Furosemide tablets, prescribing information (Warnings, Adverse reactions). DailyMed, U.S. National Library of Medicine.", "url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=furosemide" },
+    { "id": "S4", "citation": "U.S. Food and Drug Administration. Black Licorice: Trick or Treat? Consumer Update, 2017.", "url": "https://www.fda.gov/consumers/consumer-updates/black-licorice-trick-or-treat" }
+  ]
+}

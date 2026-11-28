@@ -1,0 +1,90 @@
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.5rem 0.75rem;
+  font-family: var(--font-marker);
+  color: var(--color-marker-blue);
+  animation: appear 0.4s ease-out both;
+
+  &[data-status='confirmed'] {
+    color: var(--color-success);
+    border: 3px solid currentColor;
+    border-radius: 48% 52% 45% 55% / 60% 45% 55% 40%;
+    padding: 0.9rem 1.4rem;
+  }
+}
+
+.kind {
+  font-family: system-ui, sans-serif;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.7;
+}
+
+.title {
+  position: relative;
+  align-self: flex-start;
+  font-size: 1.25rem;
+}
+
+.strike {
+  position: absolute;
+  left: -2%;
+  top: 30%;
+  width: 104%;
+  height: 40%;
+  overflow: visible;
+
+  path {
+    fill: none;
+    stroke: var(--color-marker-red);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: draw 0.6s ease-in 0.5s forwards;
+  }
+}
+
+.reason,
+.open-label {
+  font-size: 0.95rem;
+  animation: appear 0.4s ease-out 1.1s both;
+}
+
+.reason {
+  color: var(--color-marker-red);
+}
+
+.open-label {
+  color: var(--color-warning);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note,
+  .reason,
+  .open-label,
+  .strike path {
+    animation-duration: 0s;
+    animation-delay: 0s;
+  }
+}

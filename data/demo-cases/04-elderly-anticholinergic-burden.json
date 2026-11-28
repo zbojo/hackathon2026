@@ -1,0 +1,61 @@
+{
+  "id": "elderly-anticholinergic-burden",
+  "title": "New confusion and falls in an 81-year-old man",
+  "age": 81,
+  "sex": "male",
+  "chiefComplaint": "Forgetful and confused for weeks, two falls, constipation",
+  "medications": [
+    { "drug": "Oxybutynin", "drugId": "oxybutynin", "dose": "5 mg twice daily", "start": "2025-10-03", "end": null, "reportedByPatient": true },
+    { "drug": "Amitriptyline", "drugId": "amitriptyline", "dose": "25 mg at night", "start": "2025-06-20", "end": null, "reportedByPatient": true },
+    { "drug": "Paroxetine", "drugId": "paroxetine", "dose": "20 mg once daily", "start": "2024-02-11", "end": null, "reportedByPatient": true },
+    { "drug": "Diphenhydramine (OTC sleep aid)", "drugId": "diphenhydramine", "dose": "50 mg at night", "start": "2025-12-01", "end": null, "reportedByPatient": false },
+    { "drug": "Ramipril", "drugId": "ramipril", "dose": "5 mg once daily", "start": "2021-04-08", "end": null, "reportedByPatient": true }
+  ],
+  "events": [
+    { "date": "2025-06-20", "type": "prescription", "description": "Amitriptyline 25 mg started for neuropathic pain", "term": null },
+    { "date": "2025-10-03", "type": "prescription", "description": "Oxybutynin 5 mg started for overactive bladder", "term": null },
+    { "date": "2025-12-01", "type": "prescription", "description": "Over-the-counter diphenhydramine sleep aid started; not mentioned by the patient, found later by his daughter", "term": null },
+    { "date": "2026-01-15", "type": "symptom", "description": "Forgetfulness", "term": "Memory impairment" },
+    { "date": "2026-01-15", "type": "symptom", "description": "Disorientation in the evening", "term": "Disorientation" },
+    { "date": "2026-01-15", "type": "symptom", "description": "Dry mouth", "term": "Dry mouth" },
+    { "date": "2026-02-02", "type": "symptom", "description": "Fall at home", "term": "Fall" },
+    { "date": "2026-02-02", "type": "symptom", "description": "Blurred vision", "term": "Vision blurred" },
+    { "date": "2026-02-20", "type": "symptom", "description": "Second fall", "term": "Fall" },
+    { "date": "2026-02-20", "type": "symptom", "description": "Constipation", "term": "Constipation" },
+    { "date": "2026-02-20", "type": "symptom", "description": "Difficulty passing urine", "term": "Urinary retention" },
+    { "date": "2026-02-20", "type": "symptom", "description": "Heart rate 104/min", "term": "Tachycardia" },
+    { "date": "2026-02-21", "type": "diagnosis", "description": "Suspected Alzheimer's dementia; referral to memory clinic", "term": null },
+    { "date": "2026-02-21", "type": "lab", "description": "Urinalysis negative, sodium and B12 within range", "term": null }
+  ],
+  "labs": [
+    { "date": "2026-02-21", "name": "Sodium", "value": 139, "unit": "mmol/L", "referenceLow": 135, "referenceHigh": 145 },
+    { "date": "2026-02-21", "name": "Vitamin B12", "value": 410, "unit": "pg/mL", "referenceLow": 200, "referenceHigh": 900 },
+    { "date": "2026-02-21", "name": "Urine white cells", "value": 4, "unit": "cells/µL", "referenceLow": null, "referenceHigh": 10 }
+  ],
+  "expected": {
+    "obviousDiagnosis": "Alzheimer's dementia",
+    "hiddenCause": "Cumulative anticholinergic burden (ACB score 12) from four strongly anticholinergic drugs, including an unreported OTC sleep aid",
+    "kind": "burden",
+    "culprits": ["Oxybutynin", "Amitriptyline", "Paroxetine", "Diphenhydramine (OTC sleep aid)"],
+    "anticholinergicBurden": { "Oxybutynin": 3, "Amitriptyline": 3, "Paroxetine": 3, "Diphenhydramine": 3, "total": 12 },
+    "rejectedHypotheses": [
+      { "title": "Alzheimer's dementia", "reason": "Subacute onset over weeks, fluctuating, with peripheral anticholinergic signs (dry mouth, constipation, urinary retention, tachycardia) after the sleep aid was added." },
+      { "title": "Urinary tract infection with delirium", "reason": "Urinalysis is negative." },
+      { "title": "Hyponatraemia from paroxetine", "reason": "Sodium is normal." }
+    ],
+    "questionsForPatient": [
+      "Do you take anything from the pharmacy or supermarket to help you sleep?",
+      "Do you use any allergy tablets, travel-sickness tablets or eye drops?"
+    ]
+  },
+  "keyFacts": [
+    { "fact": "Oxybutynin, amitriptyline, paroxetine and diphenhydramine each score 3 (definite anticholinergic) on the Anticholinergic Cognitive Burden scale; scores add up across drugs.", "sources": ["S1"] },
+    { "fact": "Strongly anticholinergic drugs, including first-generation antihistamines such as diphenhydramine, tricyclic antidepressants, paroxetine and antimuscarinics for urinary incontinence, are potentially inappropriate in older adults because of confusion, constipation, urinary retention and falls.", "sources": ["S2"] },
+    { "fact": "Patients with a high anticholinergic burden are at higher risk of adverse effects.", "sources": ["S3"] }
+  ],
+  "sources": [
+    { "id": "S1", "citation": "Boustani M, Campbell N, Munger S, Maidment I, Fox C. Impact of anticholinergics on the aging brain: a review and practical application. Aging Health. 2008;4(3):311-320.", "url": "https://ueaeprints.uea.ac.uk/id/eprint/27295/" },
+    { "id": "S2", "citation": "2023 American Geriatrics Society Beers Criteria Update Expert Panel. American Geriatrics Society 2023 updated AGS Beers Criteria for potentially inappropriate medication use in older adults. J Am Geriatr Soc. 2023;71(7):2052-2081.", "url": "https://doi.org/10.1111/jgs.18372" },
+    { "id": "S3", "citation": "Anticholinergic Medications. StatPearls. StatPearls Publishing.", "url": "https://www.ncbi.nlm.nih.gov/books/NBK555893/" }
+  ]
+}

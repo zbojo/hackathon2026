@@ -1,1 +1,84 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --color-ink: #1f2933;
+  --color-text: #323f4b;
+  --color-muted: #7b8794;
+  --color-border: #e4e7eb;
+  --color-surface: #ffffff;
+  --color-background: #f5f7fa;
+  --color-accent: #2563eb;
+  --color-danger: #c81e1e;
+  --color-warning: #b45309;
+  --color-warning-bg: #fef3c7;
+  --color-success: #047857;
+  --color-success-bg: #d1fae5;
+  --color-whiteboard: #fdfdfb;
+  --color-marker-red: #d62828;
+  --color-marker-blue: #1d4ed8;
+
+  --event-symptom: #dc2626;
+  --event-lab: #7c3aed;
+  --event-diagnosis: #2563eb;
+  --event-prescription: #059669;
+
+  --radius: 0.5rem;
+  --shadow: 0 1px 3px rgb(0 0 0 / 0.08), 0 1px 2px rgb(0 0 0 / 0.04);
+  --font-marker: 'Marker Felt', 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive;
+}
+
+body {
+  margin: 0;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  color: var(--color-text);
+  background: var(--color-background);
+}
+
+h1,
+h2,
+h3 {
+  color: var(--color-ink);
+}
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.25rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1.1rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--color-accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+
+  &.secondary {
+    background: transparent;
+    color: var(--color-accent);
+    border: 1px solid currentColor;
+  }
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.state-message {
+  color: var(--color-muted);
+}

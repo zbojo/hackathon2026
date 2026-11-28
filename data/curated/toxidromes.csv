@@ -1,0 +1,10 @@
+id,name,symptoms,min_matches,reference
+anticholinergic,Anticholinergic toxidrome,Tachycardia|Mydriasis|Vision blurred|Hyperpyrexia|Body temperature increased|Dry skin|Dry mouth|Flushing|Confusional state|Delirium|Hallucination|Urinary retention|Constipation,3,"Broderick ER et al. Anticholinergic Toxicity. StatPearls, NCBI Bookshelf NBK534798"
+serotonin,Serotonin syndrome,Agitation|Tremor|Hyperreflexia|Myoclonus|Hyperhidrosis|Diarrhoea|Tachycardia|Mydriasis|Hyperpyrexia|Body temperature increased|Confusional state,3,"Boyer EW, Shannon M. The serotonin syndrome. N Engl J Med 2005;352:1112-20"
+myopathy,Drug-induced myopathy,Myalgia|Myopathy|Rhabdomyolysis|Muscular weakness|Blood creatine phosphokinase increased|Chromaturia,2,"Bailey DG et al. Grapefruit-medication interactions. CMAJ 2013;185:309-16"
+hypokalaemia,Hypokalaemia / mineralocorticoid excess,Hypokalaemia|Muscular weakness|Arrhythmia|Palpitations|Hypertension|Muscle spasms,2,"Omar HR et al. Licorice abuse: time to send a warning message. Ther Adv Endocrinol Metab 2012;3:125-38"
+kidney,Acute kidney injury,Renal failure acute|Renal failure|Blood creatinine increased|Oliguria,1,"Lapi F et al. Concurrent use of diuretics, ACE inhibitors, and angiotensin receptor blockers with NSAIDs and risk of acute kidney injury. BMJ 2013;346:e8525"
+bleeding,Bleeding,Haemorrhage|Gastrointestinal haemorrhage|Melaena|Ecchymosis|International normalised ratio increased,1,"Holbrook AM et al. Systematic overview of warfarin and its drug and food interactions. Arch Intern Med 2005;165:1095-106"
+hypoglycaemia,Hypoglycaemia,Hypoglycaemia|Hyperhidrosis|Tremor|Confusional state|Palpitations,2,"Sulfonylurea product labelling (glipizide, glimepiride): alcohol potentiates hypoglycaemia"
+sympathomimetic,Sympathomimetic excess,Hypertension|Tachycardia|Palpitations|Insomnia|Anxiety|Tremor,3,"Pseudoephedrine product labelling: cardiovascular and CNS stimulation"
+qt,QT prolongation / arrhythmia,Electrocardiogram QT prolonged|Torsade de pointes|Syncope|Arrhythmia|Palpitations,2,"FDA Drug Safety Communication (2016): serious heart problems with high doses of loperamide"

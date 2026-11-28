@@ -1,0 +1,15 @@
+using Hackathon.Application.Cases;
+using Hackathon.Domain.Cases;
+using Hackathon.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+
+namespace Hackathon.Infrastructure.Cases;
+
+internal sealed class CaseRepository(AppDbContext db) : ICaseRepository
+{
+    public async Task<IReadOnlyList<PatientCase>> ListAsync(CancellationToken cancellationToken) =>
+        await db.PatientCases.AsNoTracking().OrderBy(c => c.Title).ToListAsync(cancellationToken);
+
+    public Task<PatientCase?> FindAsync(string id, CancellationToken cancellationToken) =>
+        db.PatientCases.AsNoTracking().FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
+}

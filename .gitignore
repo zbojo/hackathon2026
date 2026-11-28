@@ -19,3 +19,6 @@ dist/
 
 # Azure secrets (local only)
 .azure.local.env
+
+# Raw downloaded datasets (rebuilt by tools/build_seed.py)
+data/raw/
