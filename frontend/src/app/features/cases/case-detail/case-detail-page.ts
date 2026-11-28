@@ -1,6 +1,6 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CasesService } from '../../../core/cases/cases.service';
 import { EventTimeline } from '../components/event-timeline/event-timeline';
 import { LabTable } from '../components/lab-table/lab-table';
@@ -14,12 +14,31 @@ import { MedicationList } from '../components/medication-list/medication-list';
 })
 export class CaseDetailPage {
   private readonly casesService = inject(CasesService);
+  private readonly router = inject(Router);
 
   /** Bound from the `:id` route parameter. */
   readonly id = input.required<string>();
+
+  protected readonly deleting = signal(false);
+  protected readonly deleteFailed = signal(false);
 
   protected readonly patientCase = rxResource({
     params: () => this.id(),
     stream: ({ params: id }) => this.casesService.getCase(id),
   });
+
+  protected delete(id: string): void {
+    if (!confirm('Delete this scenario? This cannot be undone.')) {
+      return;
+    }
+    this.deleting.set(true);
+    this.deleteFailed.set(false);
+    this.casesService.deleteCase(id).subscribe({
+      next: () => this.router.navigate(['/']),
+      error: () => {
+        this.deleting.set(false);
+        this.deleteFailed.set(true);
+      },
+    });
+  }
 }

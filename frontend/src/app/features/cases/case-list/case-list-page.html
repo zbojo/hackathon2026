@@ -1,7 +1,13 @@
-<h2>Patient cases</h2>
-<p class="intro">
-  Pick a patient. The obvious diagnosis is stated first, then tested against the medication list.
-</p>
+<div class="heading">
+  <div>
+    <h2>Patient cases</h2>
+    <p class="intro">
+      Pick a patient. The obvious diagnosis is stated first, then tested against the medication
+      list.
+    </p>
+  </div>
+  <a class="button" routerLink="/cases/new">+ Create your own scenario</a>
+</div>
 
 @if (cases.isLoading()) {
   <p class="state-message">Loading cases…</p>

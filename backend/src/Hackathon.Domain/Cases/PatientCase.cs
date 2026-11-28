@@ -10,6 +10,9 @@ public sealed class PatientCase
     public List<Medication> Medications { get; init; } = [];
     public List<ClinicalEvent> Events { get; init; } = [];
     public List<LabResult> Labs { get; init; } = [];
+    public CaseOrigin Origin { get; init; } = CaseOrigin.Demo;
+
+    public bool IsCustom => Origin == CaseOrigin.Custom;
 
     public IEnumerable<Medication> ReportedMedications => Medications.Where(m => m.ReportedByPatient);
 

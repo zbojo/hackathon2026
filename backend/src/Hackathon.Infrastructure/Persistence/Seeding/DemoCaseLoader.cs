@@ -7,7 +7,10 @@ using Microsoft.Extensions.Options;
 
 namespace Hackathon.Infrastructure.Persistence.Seeding;
 
-/// <summary>Replaces all stored cases with the JSON files in data/demo-cases, so the files stay the single source of truth.</summary>
+/// <summary>
+/// Replaces the stored demo cases with the JSON files in data/demo-cases, so the files stay the single source of truth.
+/// Scenarios users created in the app are kept.
+/// </summary>
 internal sealed class DemoCaseLoader(AppDbContext db, IOptions<DataOptions> options, ILogger<DemoCaseLoader> logger)
 {
     public static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
@@ -22,7 +25,7 @@ internal sealed class DemoCaseLoader(AppDbContext db, IOptions<DataOptions> opti
             ? Directory.EnumerateFiles(directory, "*.json").Order().Select(ReadCase).ToList()
             : [];
 
-        await db.PatientCases.ExecuteDeleteAsync(cancellationToken);
+        await db.PatientCases.Where(c => c.Origin == CaseOrigin.Demo).ExecuteDeleteAsync(cancellationToken);
         db.PatientCases.AddRange(cases);
         await db.SaveChangesAsync(cancellationToken);
         logger.LogInformation("Loaded {Count} demo cases from {Directory}", cases.Count, directory);

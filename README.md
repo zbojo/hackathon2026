@@ -86,6 +86,19 @@ cd frontend && npm install && npm start                     # http://localhost:4
 
 Tests: `cd backend && dotnet test Hackathon.slnx` and `cd frontend && npx ng test --watch=false`.
 
+## Create your own scenario
+
+Besides the five demo patients you can write your own patient and see if House finds the hidden cause.
+
+1. On the case list, click **+ Create your own scenario**. To change an existing case instead, open it and click **Use as template**.
+2. Fill in the patient: title, age, sex and the main complaint.
+3. Add the medications. Type a few letters of the drug and pick it from the list; only drugs from the list can be analysed. Untick **Patient told the doctor** for something the patient hides: the analysis never sees it and has to work it out.
+4. Add the timeline: what happened and when. For symptoms and lab findings pick a **medical term** from the list (for example "Oedema peripheral"). The analysis only reads events that have a term, so write one finding per event.
+5. Add lab results if you want; they are optional.
+6. Click **Save scenario**, then **Ask House →**.
+
+Your scenarios are marked "Your scenario" on the case list and are kept when the app restarts. Only your own scenarios can be deleted; the demo cases come from `data/demo-cases/`. Use made-up patients only, never real patient data.
+
 ## Git workflow
 
 Work on your own branch (`develop/martin`, `develop/markus`) → pull request to `integration` → pull request to `main`. Every merge to `main` deploys to Azure.
@@ -96,10 +109,12 @@ Implemented and live; frontend models in `frontend/src/app/core/models/` match i
 
 | Endpoint | Returns |
 |---|---|
-| `GET /api/cases` | `[{ id, title, age, sex, chiefComplaint }]` |
+| `GET /api/cases` | `[{ id, title, age, sex, chiefComplaint, isCustom }]`; `isCustom` is true for scenarios created in the app |
 | `GET /api/cases/{id}` | the summary fields plus `medications[]` (`drug, drugId, dose, start, end, reportedByPatient`), `events[]` (`date, type: symptom\|lab\|diagnosis\|prescription, description, term`), `labs[]` (`date, name, value, unit, referenceLow, referenceHigh`) |
+| `POST /api/cases` | creates a scenario: the body is a full case without `id` and `isCustom`. `201` with the stored case (id `custom-…`), or `400` ValidationProblem with `errors` keyed by field, for example `medications[0].drugId`. Drug ids and terms must exist in the knowledge base, and at least one symptom or lab event needs a `term` |
+| `DELETE /api/cases/{id}` | `204`; only scenarios created in the app can be deleted (`403` for demo cases) |
 | `POST /api/cases/{id}/analysis` | the analysis below |
-| `GET /api/drugs?search=` | `[{ id, name, anticholinergicBurden }]`, for writing case files |
+| `GET /api/drugs?search=` | `[{ id, name, anticholinergicBurden }]`, for writing case files and scenarios |
 | `GET /api/terms?search=` | `["Oedema", ...]`, valid MedDRA terms for `events[].term` |
 
 `end`, `term`, `referenceLow` and `referenceHigh` may be `null`. A medication with `reportedByPatient: false` is what the patient did not tell the doctor: the analysis never sees it and has to infer it. The five files in `data/demo-cases/` are complete examples.

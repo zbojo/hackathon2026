@@ -27,6 +27,26 @@ describe('CasesService', () => {
     expect(http.expectOne('/api/cases/case-1').request.method).toBe('GET');
   });
 
+  it('creates a scenario with a POST to /api/cases', () => {
+    service
+      .createCase({
+        title: 't',
+        age: 70,
+        sex: 'male',
+        chiefComplaint: 'c',
+        medications: [],
+        events: [],
+        labs: [],
+      })
+      .subscribe();
+    expect(http.expectOne('/api/cases').request.method).toBe('POST');
+  });
+
+  it('deletes a scenario by id', () => {
+    service.deleteCase('custom-1').subscribe();
+    expect(http.expectOne('/api/cases/custom-1').request.method).toBe('DELETE');
+  });
+
   it('starts the analysis with a POST', () => {
     service.analyze('case-1').subscribe();
     expect(http.expectOne('/api/cases/case-1/analysis').request.method).toBe('POST');

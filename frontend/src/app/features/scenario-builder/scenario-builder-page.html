@@ -1,0 +1,114 @@
+<a routerLink="/" class="back-link">← All cases</a>
+
+<h2>Create your own scenario</h2>
+<p class="intro">
+  Write a patient with a hidden drug cause and see if House finds it. Everything you enter is stored
+  as a synthetic case; do not enter real patient data.
+</p>
+
+@if (template.isLoading()) {
+  <p class="state-message">Loading the case to copy…</p>
+}
+
+<form [formGroup]="form()" (ngSubmit)="save()" novalidate>
+  <section class="card">
+    <h3>Patient</h3>
+    <div class="patient-fields">
+      <div class="field wide">
+        <label for="title">Title</label>
+        <input
+          id="title"
+          formControlName="title"
+          placeholder="Confusion and falls in an 80-year-old man"
+          [class.invalid]="error('title')"
+        />
+        @if (error('title'); as message) {
+          <small class="error">{{ message }}</small>
+        }
+      </div>
+      <div class="field narrow">
+        <label for="age">Age</label>
+        <input
+          id="age"
+          type="number"
+          min="0"
+          [max]="maxAge"
+          formControlName="age"
+          [class.invalid]="error('age')"
+        />
+        @if (error('age'); as message) {
+          <small class="error">{{ message }}</small>
+        }
+      </div>
+      <div class="field narrow">
+        <label for="sex">Sex</label>
+        <select id="sex" formControlName="sex">
+          <option value="female">female</option>
+          <option value="male">male</option>
+        </select>
+      </div>
+      <div class="field full">
+        <label for="chiefComplaint">Chief complaint</label>
+        <input
+          id="chiefComplaint"
+          formControlName="chiefComplaint"
+          placeholder="Forgetful for weeks, two falls"
+          [class.invalid]="error('chiefComplaint')"
+        />
+        @if (error('chiefComplaint'); as message) {
+          <small class="error">{{ message }}</small>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h3>Medications</h3>
+    <app-medication-rows
+      [rows]="form().controls.medications"
+      [searchDrugs]="searchDrugs"
+      [serverErrors]="serverErrors()"
+      [submitted]="submitted()"
+      (add)="addMedication()"
+      (remove)="form().controls.medications.removeAt($event)"
+    />
+  </section>
+
+  <section class="card">
+    <h3>Timeline</h3>
+    <app-event-rows
+      [rows]="form().controls.events"
+      [searchTerms]="searchTerms"
+      [serverErrors]="serverErrors()"
+      [submitted]="submitted()"
+      (add)="addEvent()"
+      (remove)="form().controls.events.removeAt($event)"
+    />
+  </section>
+
+  <section class="card">
+    <h3>Lab results <small>(optional)</small></h3>
+    <app-lab-rows
+      [rows]="form().controls.labs"
+      [serverErrors]="serverErrors()"
+      [submitted]="submitted()"
+      (add)="addLab()"
+      (remove)="form().controls.labs.removeAt($event)"
+    />
+  </section>
+
+  <div class="actions">
+    @for (message of listErrors(); track message) {
+      <p class="error">{{ message }}</p>
+    }
+    @if (submitted() && form().invalid) {
+      <p class="error">Some fields need fixing; they are marked in red.</p>
+    }
+    @if (saveFailed()) {
+      <p class="error">The scenario could not be saved. Try again.</p>
+    }
+    <button type="submit" class="button" [disabled]="saving()">
+      {{ saving() ? 'Saving…' : 'Save scenario' }}
+    </button>
+  </div>
+</form>

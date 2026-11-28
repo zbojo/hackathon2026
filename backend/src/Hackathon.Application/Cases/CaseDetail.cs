@@ -11,11 +11,13 @@ public sealed record CaseDetail(
     string ChiefComplaint,
     IReadOnlyList<Medication> Medications,
     IReadOnlyList<ClinicalEvent> Events,
-    IReadOnlyList<LabResult> Labs)
+    IReadOnlyList<LabResult> Labs,
+    bool IsCustom)
 {
     public static CaseDetail From(PatientCase c) => new(
         c.Id, c.Title, c.Age, c.Sex, c.ChiefComplaint,
         c.Medications.OrderBy(m => m.Start).ToList(),
         c.Events.OrderBy(e => e.Date).ToList(),
-        c.Labs.OrderBy(l => l.Date).ToList());
+        c.Labs.OrderBy(l => l.Date).ToList(),
+        c.IsCustom);
 }

@@ -15,13 +15,35 @@ public static class CaseEndpoints
         cases.MapGet("/{id}", async (string id, ICaseRepository repository, CancellationToken ct) =>
             await repository.FindAsync(id, ct) is { } patientCase
                 ? Results.Ok(CaseDetail.From(patientCase))
-                : Results.Problem(statusCode: StatusCodes.Status404NotFound, title: $"Case '{id}' not found"));
+                : CaseNotFound(id));
+
+        cases.MapPost("/", async (CreateCaseRequest request, CustomCaseService service, CancellationToken ct) =>
+        {
+            var result = await service.CreateAsync(request, ct);
+            return result.Case is { } created
+                ? Results.Created($"/api/cases/{created.Id}", created)
+                : Results.ValidationProblem(result.Errors);
+        });
+
+        cases.MapDelete("/{id}", async (string id, CustomCaseService service, CancellationToken ct) =>
+            await service.DeleteAsync(id, ct) switch
+            {
+                CaseDeletionResult.Deleted => Results.NoContent(),
+                CaseDeletionResult.NotCustom => Results.Problem(
+                    statusCode: StatusCodes.Status403Forbidden,
+                    title: "Demo cases cannot be deleted",
+                    detail: "Only scenarios created in the app can be deleted."),
+                _ => CaseNotFound(id),
+            });
 
         cases.MapPost("/{id}/analysis", async (string id, CaseAnalysisService analysis, CancellationToken ct) =>
             await analysis.AnalyzeAsync(id, ct) is { } result
                 ? Results.Ok(result)
-                : Results.Problem(statusCode: StatusCodes.Status404NotFound, title: $"Case '{id}' not found"));
+                : CaseNotFound(id));
 
         return api;
     }
+
+    private static IResult CaseNotFound(string id) =>
+        Results.Problem(statusCode: StatusCodes.Status404NotFound, title: $"Case '{id}' not found");
 }
