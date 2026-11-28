@@ -50,8 +50,16 @@ PG_HOST=$(az postgres flexible-server show -g "$AZ_RESOURCE_GROUP" -n "$AZ_PG_SE
 DB_CONNECTION="Host=$PG_HOST;Port=5432;Database=$AZ_PG_DATABASE;Username=$AZ_PG_ADMIN;Password=$AZ_PG_PASSWORD;SSL Mode=Require"
 
 step "Container Apps environment $AZ_CAE"
-if ! az containerapp env show -g "$AZ_RESOURCE_GROUP" -n "$AZ_CAE" -o none 2>/dev/null; then
-  az containerapp env create -g "$AZ_RESOURCE_GROUP" -n "$AZ_CAE" -l "$AZ_LOCATION" -o none
+ENV_MODE=$(az containerapp env show -g "$AZ_RESOURCE_GROUP" -n "$AZ_CAE" --query properties.environmentMode -o tsv 2>/dev/null || true)
+# Express mode (the newer CLI default) does not allow plain HTTP between apps, which the web -> api proxy relies on.
+if [ "$ENV_MODE" = "Express" ]; then
+  echo "existing environment is in Express mode; recreating it in WorkloadProfiles mode"
+  az containerapp env delete -g "$AZ_RESOURCE_GROUP" -n "$AZ_CAE" --yes -o none
+  ENV_MODE=""
+fi
+if [ -z "$ENV_MODE" ]; then
+  az containerapp env create -g "$AZ_RESOURCE_GROUP" -n "$AZ_CAE" -l "$AZ_LOCATION" \
+    --environment-mode WorkloadProfiles --logs-destination log-analytics -o none
 fi
 
 step "API app $API_APP (internal only, reachable from the web app)"
