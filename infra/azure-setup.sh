@@ -32,7 +32,12 @@ else
     -g "$AZ_RESOURCE_GROUP" -n "$AZ_PG_SERVER" -l "$AZ_LOCATION" \
     --tier Burstable --sku-name Standard_B1ms --storage-size 32 --version 17 \
     --admin-user "$AZ_PG_ADMIN" --admin-password "$AZ_PG_PASSWORD" \
-    --database-name "$AZ_PG_DATABASE" --public-access 0.0.0.0 --yes -o none
+    --public-access 0.0.0.0 --yes -o none
+fi
+
+step "Database $AZ_PG_DATABASE"
+if ! az postgres flexible-server db show -g "$AZ_RESOURCE_GROUP" -s "$AZ_PG_SERVER" -n "$AZ_PG_DATABASE" -o none 2>/dev/null; then
+  az postgres flexible-server db create -g "$AZ_RESOURCE_GROUP" -s "$AZ_PG_SERVER" -n "$AZ_PG_DATABASE" -o none
 fi
 PG_HOST=$(az postgres flexible-server show -g "$AZ_RESOURCE_GROUP" -n "$AZ_PG_SERVER" --query fullyQualifiedDomainName -o tsv)
 DB_CONNECTION="Host=$PG_HOST;Port=5432;Database=$AZ_PG_DATABASE;Username=$AZ_PG_ADMIN;Password=$AZ_PG_PASSWORD;SSL Mode=Require"
