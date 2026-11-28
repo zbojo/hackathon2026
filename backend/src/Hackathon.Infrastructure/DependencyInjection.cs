@@ -31,23 +31,41 @@ public static class DependencyInjection
         services.AddScoped<IKnowledgeBaseSearch, KnowledgeBaseSearch>();
         services.AddScoped<ICaseRepository, CaseRepository>();
 
-        AddClaudeReasoner(services, configuration);
+        AddLlmReasoner(services, configuration);
 
         return services;
     }
 
-    /// <summary>Replaces the evidence-only reasoner with Claude when an API key is configured.</summary>
-    private static void AddClaudeReasoner(IServiceCollection services, IConfiguration configuration)
+    /// <summary>
+    /// Replaces the evidence-only reasoner with an LLM when a key is configured: Claude if it has a key, otherwise PERUN.
+    /// </summary>
+    private static void AddLlmReasoner(IServiceCollection services, IConfiguration configuration)
     {
-        var section = configuration.GetSection(ClaudeOptions.SectionName);
-        var apiKey = section[nameof(ClaudeOptions.ApiKey)];
-        if (string.IsNullOrWhiteSpace(apiKey))
+        var claude = configuration.GetSection(ClaudeOptions.SectionName);
+        var perun = configuration.GetSection(PerunOptions.SectionName);
+
+        if (claude[nameof(ClaudeOptions.ApiKey)] is { Length: > 0 } claudeKey)
+        {
+            services.Configure<ClaudeOptions>(claude);
+            services.AddSingleton(new AnthropicClient { ApiKey = claudeKey });
+            services.AddSingleton<ILlmJsonClient, ClaudeJsonClient>();
+        }
+        else if (perun[nameof(PerunOptions.ApiKey)] is { Length: > 0 } perunKey)
+        {
+            services.Configure<PerunOptions>(perun);
+            var options = perun.Get<PerunOptions>() ?? new PerunOptions();
+            services.AddHttpClient<ILlmJsonClient, OpenAiCompatibleJsonClient>(http =>
+            {
+                http.BaseAddress = new Uri(options.BaseUrl.TrimEnd('/') + "/");
+                http.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", perunKey);
+                http.Timeout = TimeSpan.FromSeconds(60);
+            });
+        }
+        else
         {
             return;
         }
 
-        services.Configure<ClaudeOptions>(section);
-        services.AddSingleton(new AnthropicClient { ApiKey = apiKey });
-        services.AddScoped<IClinicalReasoner, ClaudeClinicalReasoner>();
+        services.AddScoped<IClinicalReasoner, LlmClinicalReasoner>();
     }
 }

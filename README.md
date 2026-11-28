@@ -4,7 +4,21 @@
 
 > *"You're four diagnoses deep because you were looking for a disease. The cause is the patient's medication, and one pill they never told you about."*
 
-Live: https://ca-hackathon2026-web.ambitiousgrass-e0609ff1.polandcentral.azurecontainerapps.io
+## ▶ Live demo
+
+**[ca-hackathon2026-web.ambitiousgrass-e0609ff1.polandcentral.azurecontainerapps.io](https://ca-hackathon2026-web.ambitiousgrass-e0609ff1.polandcentral.azurecontainerapps.io)**
+
+Open a case straight on House's whiteboard:
+
+| Patient | Obvious diagnosis | Hidden cause |
+|---|---|---|
+| [Fever and agitation in a 7-year-old boy](https://ca-hackathon2026-web.ambitiousgrass-e0609ff1.polandcentral.azurecontainerapps.io/cases/atropine-eye-drops/analysis) | Viral infection | Atropine eye drops nobody mentioned |
+| [Palpitations and weakness in a 78-year-old woman](https://ca-hackathon2026-web.ambitiousgrass-e0609ff1.polandcentral.azurecontainerapps.io/cases/amlodipine-furosemide-cascade/analysis) | Heart failure | Prescribing cascade: amlodipine → oedema → furosemide → low potassium |
+| [Tremor, sweating and agitation in a 34-year-old woman](https://ca-hackathon2026-web.ambitiousgrass-e0609ff1.polandcentral.azurecontainerapps.io/cases/ssri-st-johns-wort/analysis) | Panic attack | Serotonin syndrome from unreported St John's wort |
+| [New confusion and falls in an 81-year-old man](https://ca-hackathon2026-web.ambitiousgrass-e0609ff1.polandcentral.azurecontainerapps.io/cases/elderly-anticholinergic-burden/analysis) | Alzheimer's dementia | Anticholinergic burden of three prescribed drugs and an OTC sleep aid |
+| [Muscle pain and dark urine in a 69-year-old man](https://ca-hackathon2026-web.ambitiousgrass-e0609ff1.polandcentral.azurecontainerapps.io/cases/simvastatin-clarithromycin/analysis) | Post-viral myalgia | Simvastatin + clarithromycin interaction |
+
+The first load can take up to 30 seconds while the app wakes up.
 
 ## The idea
 
@@ -202,9 +216,19 @@ Implemented and live; frontend models in `frontend/src/app/core/models/` match i
 - `cascade` is `null` except for `kind: "cascade"`, where it lists the chain in order (`drug` and `adverseEffect` nodes); the UI draws it as a graph.
 - `obviousHypothesis` is Junior's diagnosis with a `confidence` when Claude is configured; without Claude it is the first working diagnosis in the case and `confidence`, `reasoning` and `verdict` are `null`.
 
-### Claude (Junior and House)
+### AI layer: Junior and House
 
-Set `ANTHROPIC_API_KEY` in `.env` (Docker) or `Claude__ApiKey` (local run, Azure secret). The model is `claude-opus-5-5`, with server-side refusal fallback on. Without a key the analysis still works, evidence-only. Claude only rewords and explains: which hypothesis is confirmed, the scores and the evidence always come from the deterministic engine.
+Junior backs the team's working diagnosis (or proposes one) with a confidence; House reviews the engine's evidence, writes why each disease hypothesis fails and gives the verdict. Which hypothesis is confirmed, the scores and the evidence always come from the deterministic engine; the prompts forbid adding facts, mechanisms or treatment advice.
+
+The provider is picked from the configured key:
+
+| Key (`.env` for Docker, `__` form for a local run or Azure secret) | Provider |
+|---|---|
+| `ANTHROPIC_API_KEY` / `Claude__ApiKey` | Claude `claude-opus-5-5` |
+| `PERUN_API_KEY` / `Perun__ApiKey` | PERUN supercomputer, TU Košice (`gpt-oss-120b`, OpenAI-compatible API); key from start.telit-hackathon2026.com |
+| neither | evidence only: `confidence`, `reasoning` and `verdict` are `null` |
+
+If the provider fails or answers with unusable JSON, the analysis falls back to evidence only instead of failing.
 
 ## Who does what
 

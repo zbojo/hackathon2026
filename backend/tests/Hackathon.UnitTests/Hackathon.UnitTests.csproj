@@ -18,6 +18,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Hackathon.Domain\Hackathon.Domain.csproj" />
     <ProjectReference Include="..\..\src\Hackathon.Application\Hackathon.Application.csproj" />
+    <ProjectReference Include="..\..\src\Hackathon.Infrastructure\Hackathon.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
