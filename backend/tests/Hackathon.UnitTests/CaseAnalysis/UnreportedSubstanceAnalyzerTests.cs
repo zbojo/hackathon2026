@@ -53,4 +53,20 @@ public class UnreportedSubstanceAnalyzerTests
 
         Assert.Empty(_analyzer.Analyze(context));
     }
+
+    [Fact]
+    public void LabelledButLongStableDrug_DoesNotExplainANewToxidrome()
+    {
+        var knowledge = SerotoninKnowledge()
+            .SideEffect("sertraline", "Agitation").SideEffect("sertraline", "Tremor").SideEffect("sertraline", "Hyperreflexia")
+            .Build();
+        var context = new TestCase()
+            .Takes("sertraline", startDay: -400)
+            .Symptom("Agitation", 40).Symptom("Tremor", 40).Symptom("Hyperreflexia", 41)
+            .With(knowledge);
+
+        var hypothesis = Assert.Single(_analyzer.Analyze(context));
+
+        Assert.Contains(hypothesis.Evidence, e => e.Step.Contains("something new is missing from the list"));
+    }
 }

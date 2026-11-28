@@ -21,7 +21,7 @@ internal sealed class KnowledgeBaseSeeder(AppDbContext db, IOptions<DataOptions>
     public async Task SeedAsync(CancellationToken cancellationToken)
     {
         var fingerprint = await SeedFingerprintAsync(cancellationToken);
-        var state = await db.Set<SeedState>().FirstOrDefaultAsync(cancellationToken);
+        var state = await db.Set<SeedState>().FindAsync([SeedState.SingletonId], cancellationToken);
         if (state?.Fingerprint == fingerprint)
         {
             return;

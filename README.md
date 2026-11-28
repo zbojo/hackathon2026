@@ -21,7 +21,7 @@ How it maps to the judging criteria:
 
 | Criterion | Weight | Our answer |
 |---|---|---|
-| Accuracy in finding the hidden cause | 35 % | Deterministic analyzers over real drug datasets + a **benchmark**: 100 synthetic patients with a known injected hidden cause, top-1 / top-3 accuracy vs. a plain LLM baseline |
+| Accuracy in finding the hidden cause | 35 % | Deterministic analyzers over real drug datasets + a **benchmark**: 100 synthetic patients with a known injected hidden cause and noise, **57 % top-1 / 84 % top-3** (single-drug baseline: 0 %), see `benchmark/` |
 | Overcoming bias & hypotheses | 25 % | **Junior vs. House**: Junior states the obvious diagnosis, House attacks every hypothesis; the **House whiteboard** crosses them out live with the reason |
 | Explainability | 20 % | **Evidence chain** where every link has a source: drug label (SIDER), report statistics (FAERS), timeline event, Naranjo causality score |
 | Technical execution | 20 % | Clean Architecture .NET API, Angular, PostgreSQL, Docker, CI/CD to Azure, all deployed |
@@ -145,7 +145,8 @@ Each task has a prompt you can paste into Claude Code from the repo root. Work t
   > Read CLAUDE.md and the API contract in README.md. In Application/CaseAnalysis implement independent analyzers behind one interface: PrescribingCascadeAnalyzer, InteractionAnalyzer, AnticholinergicBurdenAnalyzer, TimelineCausalityAnalyzer (Naranjo score) and UnreportedSubstanceAnalyzer. Each returns hypotheses with an evidence chain whose every step names its source. Pure logic, fully unit-tested, no LLM.
 - [x] **M4. Analysis endpoint with Junior vs. House**
   > Read CLAUDE.md and the API contract in README.md. Implement GET /api/cases, GET /api/cases/{id} and POST /api/cases/{id}/analysis. Add a Claude API client behind an interface in Application (implementation in Infrastructure, API key from configuration). "Junior" states the obvious diagnosis from symptoms only; "House" receives the analyzers' evidence and must reject or confirm each hypothesis with a reason. The LLM may only use evidence the analyzers returned. Return exactly the contract shape.
-- [ ] **M5. Benchmark**
+- [x] **M5. Benchmark**
+  Done: results in `benchmark/results.md` (57 % top-1, 84 % top-3 over 100 cases). Cases are generated from our own seed data instead of Synthea; misspelled drug names were left out because cases use drug ids.
   > Read CLAUDE.md. Build a benchmark that generates 100 synthetic patients (base them on Synthea output) and injects one known hidden cause into each (cascade, interaction, burden or unreported substance), plus noise: unrelated symptoms, missing labs, misspelled drug names. Run our analysis and a plain-LLM baseline over them and report top-1 and top-3 accuracy per cause type as JSON and a markdown table.
 
 ### Markus: frontend, demo cases, presentation

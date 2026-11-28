@@ -14,6 +14,7 @@ public sealed class UnreportedSubstanceAnalyzer : IHypothesisAnalyzer
     private const double UnexplainedWeight = 0.2;
     private const double LabelSupportWeight = 0.25;
     private const double InteractionPartnerBonus = 0.15;
+    private const double StableRegimenBonus = 0.15;
 
     public IEnumerable<Hypothesis> Analyze(CaseContext context)
     {
@@ -31,7 +32,7 @@ public sealed class UnreportedSubstanceAnalyzer : IHypothesisAnalyzer
                 continue;
             }
 
-            var unexplained = matched.Where(t => !reportedDrugIds.Any(d => context.Knowledge.FindSideEffect(d, t) is not null)).ToList();
+            var unexplained = matched.Where(t => !PlausiblyExplainedByRecord(context, t)).ToList();
             if (unexplained.Count == 0)
             {
                 continue;
@@ -66,8 +67,14 @@ public sealed class UnreportedSubstanceAnalyzer : IHypothesisAnalyzer
         var evidence = new List<EvidenceStep>
         {
             new($"{matched.Count} findings match the {toxidrome.Name.ToLowerInvariant()}: {string.Join(", ", matched)}", EvidenceSource.Toxidrome, toxidrome.Reference),
-            new($"No reported medication's label explains {string.Join(", ", unexplained)}", EvidenceSource.Sider),
+            new($"No recently started medication explains {string.Join(", ", unexplained)}", EvidenceSource.Sider),
         };
+        var stableRegimen = IsStableRegimen(context);
+        if (stableRegimen)
+        {
+            evidence.Add(new($"Every reported medication was started more than {EvidenceFormatting.RecentStartWindowDays} days before the symptoms: something new is missing from the list",
+                EvidenceSource.Timeline));
+        }
         if (RequiredDrug(context, substance) is { } partner)
         {
             evidence.Add(new($"The patient takes {partner.DisplayName}, which this substance acts together with", EvidenceSource.Timeline, $"medication:{partner.DrugId}"));
@@ -87,13 +94,25 @@ public sealed class UnreportedSubstanceAnalyzer : IHypothesisAnalyzer
             Score = PatternWeight * context.Coverage(matched)
                     + UnexplainedWeight * unexplained.Count / matched.Count
                     + LabelSupportWeight * labelled.Count / matched.Count
-                    + (interactingDrugs.Count > 0 ? InteractionPartnerBonus : 0),
+                    + (interactingDrugs.Count > 0 ? InteractionPartnerBonus : 0)
+                    + (stableRegimen ? StableRegimenBonus : 0),
             SuspectedDrugIds = [substance.SubstanceId],
             ExplainedFindings = matched,
             Evidence = evidence,
             QuestionsForPatient = [substance.Question],
         };
     }
+
+    /// <summary>A label match only explains a new finding when the drug was started recently; long-stable drugs rarely cause new reactions.</summary>
+    private static bool PlausiblyExplainedByRecord(CaseContext context, string term)
+    {
+        var finding = context.Findings.First(f => string.Equals(f.Term, term, StringComparison.OrdinalIgnoreCase));
+        return context.Medications.Any(m =>
+            context.Knowledge.FindSideEffect(m.DrugId, term) is not null && EvidenceFormatting.Recency(m.Start, finding.Date) > 0);
+    }
+
+    private static bool IsStableRegimen(CaseContext context) =>
+        context.FirstFindingDate is { } onset && context.Medications.All(m => EvidenceFormatting.Recency(m.Start, onset) == 0);
 
     private static Medication? RequiredDrug(CaseContext context, UnreportedSubstance substance) =>
         substance.RequiresDrugClass is null

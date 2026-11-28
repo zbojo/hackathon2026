@@ -28,6 +28,7 @@ backend/
     Hackathon.Api/               HTTP endpoints, DI composition root; references Application + Infrastructure
   tests/
     Hackathon.UnitTests/         xUnit tests for Domain and Application
+    Hackathon.Benchmark/         console app: 100 generated cases, accuracy report into benchmark/
 frontend/                        Angular app (project name `web`)
   src/app/
     core/                        singletons: API services, interceptors, guards
@@ -36,6 +37,8 @@ frontend/                        Angular app (project name `web`)
 data/                            dataset import notes, sources and licences (data/README.md), demo cases
 docker-compose.yml               db + api + web
 .env.example                     copy to .env; ports and DB credentials
+benchmark/                       benchmark results and how to run it
+tools/build_seed.py              builds data/seed from SIDER, DDInter and data/curated
 infra/azure-setup.sh             creates the Azure resources; reads .azure.local.env (not committed)
 .github/workflows/               ci.yml: build + test; deploy.yml: push to main → Azure
 ```

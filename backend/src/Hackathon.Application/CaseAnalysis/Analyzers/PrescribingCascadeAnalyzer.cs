@@ -15,6 +15,7 @@ public sealed class PrescribingCascadeAnalyzer : IHypothesisAnalyzer
     private const int MaxRewardedLinks = 3;
     private const double CoverageWeight = 0.5;
     private const double DownstreamHarmBonus = 0.1;
+    private const double RecencyWeight = 0.2;
 
     private sealed record CascadeLink(Medication Cause, ClinicalEvent Trigger, Medication Treatment);
 
@@ -97,7 +98,8 @@ public sealed class PrescribingCascadeAnalyzer : IHypothesisAnalyzer
             Title = $"Prescribing cascade: {path}",
             Kind = HypothesisKind.Cascade,
             Score = CascadeBaseScore + ExtraLinkBonus * rewardedLinks + CoverageWeight * context.Coverage(explained)
-                    + (downstream.Count > 0 ? DownstreamHarmBonus : 0),
+                    + (downstream.Count > 0 ? DownstreamHarmBonus : 0)
+                    + RecencyWeight * EvidenceFormatting.Recency(chain[0].Cause.Start, chain[0].Trigger.Date),
             SuspectedDrugIds = chain.Select(l => l.Cause.DrugId).Append(lastTreatment.DrugId).ToList(),
             ExplainedFindings = explained,
             Evidence = evidence,

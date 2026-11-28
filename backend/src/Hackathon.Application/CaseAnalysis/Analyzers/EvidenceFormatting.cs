@@ -19,6 +19,16 @@ internal static class EvidenceFormatting
 
     public static int DaysBetween(DateOnly from, DateOnly to) => to.DayNumber - from.DayNumber;
 
+    /// <summary>Most adverse drug reactions appear within weeks of starting a drug; after this many days a new symptom is rarely blamed on it.</summary>
+    public const int RecentStartWindowDays = 180;
+
+    /// <summary>1 when the drug was started just before the finding, falling to 0 for drugs taken longer than the window.</summary>
+    public static double Recency(DateOnly start, DateOnly finding)
+    {
+        var days = DaysBetween(start, finding);
+        return days < 0 ? 0 : Math.Max(0, 1 - (double)days / RecentStartWindowDays);
+    }
+
     public static OnsetTiming Timing(Medication medication, IEnumerable<ClinicalEvent> findings) =>
         findings.Any() && findings.All(f => f.Date >= medication.Start) ? OnsetTiming.AfterStart
         : findings.Any(f => f.Date < medication.Start) ? OnsetTiming.BeforeStart

@@ -6,6 +6,7 @@
     <Project Path="src/Hackathon.Infrastructure/Hackathon.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Hackathon.Benchmark/Hackathon.Benchmark.csproj" />
     <Project Path="tests/Hackathon.UnitTests/Hackathon.UnitTests.csproj" />
   </Folder>
 </Solution>

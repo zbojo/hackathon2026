@@ -9,6 +9,7 @@ public sealed class AdverseEffectAnalyzer : IHypothesisAnalyzer
     private const double NaranjoWeight = 0.3;
     private const double CommonEffectBonus = 0.1;
     private const double CommonEffectFrequency = 0.05;
+    private const double RecencyWeight = 0.2;
 
     public IEnumerable<Hypothesis> Analyze(CaseContext context)
     {
@@ -36,7 +37,8 @@ public sealed class AdverseEffectAnalyzer : IHypothesisAnalyzer
             {
                 Title = $"Adverse effect of {medication.DisplayName}",
                 Kind = HypothesisKind.AdverseEffect,
-                Score = CoverageWeight * context.Coverage(terms) + NaranjoWeight * naranjo.Normalized + (isCommon ? CommonEffectBonus : 0),
+                Score = CoverageWeight * context.Coverage(terms) + NaranjoWeight * naranjo.Normalized + (isCommon ? CommonEffectBonus : 0)
+                        + RecencyWeight * EvidenceFormatting.Recency(medication.Start, explained[0].Date),
                 SuspectedDrugIds = [medication.DrugId],
                 ExplainedFindings = terms,
                 Evidence = evidence,

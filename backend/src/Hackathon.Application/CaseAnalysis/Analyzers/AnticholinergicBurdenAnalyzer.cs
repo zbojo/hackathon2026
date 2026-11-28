@@ -11,6 +11,7 @@ public sealed class AnticholinergicBurdenAnalyzer : IHypothesisAnalyzer
     private const double ExtraPointBonus = 0.05;
     private const int MaxRewardedExtraPoints = 4;
     private const double CoverageWeight = 0.5;
+    private const double RecencyWeight = 0.2;
 
     public IEnumerable<Hypothesis> Analyze(CaseContext context)
     {
@@ -50,7 +51,8 @@ public sealed class AnticholinergicBurdenAnalyzer : IHypothesisAnalyzer
             Title = $"Cumulative anticholinergic burden ({total}) from {string.Join(", ", contributors.Select(c => c.Medication.DisplayName))}",
             Kind = HypothesisKind.Burden,
             Score = BaseScore + ExtraPointBonus * Math.Min(total - Drug.ClinicallyRelevantAnticholinergicBurden, MaxRewardedExtraPoints)
-                    + CoverageWeight * context.Coverage(typicalFindings),
+                    + CoverageWeight * context.Coverage(typicalFindings)
+                    + RecencyWeight * EvidenceFormatting.Recency(contributors.Max(c => c.Medication.Start), onset),
             SuspectedDrugIds = contributors.Select(c => c.Medication.DrugId).ToList(),
             ExplainedFindings = typicalFindings,
             Evidence = evidence,

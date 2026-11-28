@@ -10,6 +10,7 @@ public sealed class InteractionAnalyzer : IHypothesisAnalyzer
     private const double CoverageWeight = 0.5;
     private const double MajorInteractionScore = 0.35;
     private const double ModerateInteractionScore = 0.2;
+    private const double RecencyWeight = 0.2;
 
     public IEnumerable<Hypothesis> Analyze(CaseContext context)
     {
@@ -61,7 +62,8 @@ public sealed class InteractionAnalyzer : IHypothesisAnalyzer
         {
             Title = $"Interaction: {first.DisplayName} + {second.DisplayName}",
             Kind = HypothesisKind.Interaction,
-            Score = (level == InteractionLevel.Major ? MajorInteractionScore : ModerateInteractionScore) + CoverageWeight * context.Coverage(terms),
+            Score = (level == InteractionLevel.Major ? MajorInteractionScore : ModerateInteractionScore) + CoverageWeight * context.Coverage(terms)
+                    + RecencyWeight * EvidenceFormatting.Recency(together, findings[0].Date),
             SuspectedDrugIds = [first.DrugId, second.DrugId],
             ExplainedFindings = terms,
             Evidence = evidence,
