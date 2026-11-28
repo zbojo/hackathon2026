@@ -1,0 +1,72 @@
+# Hackathon 2026
+
+ASP.NET Core (.NET 10) backend with Clean Architecture, Angular 22 frontend, PostgreSQL 17. Everything runs in Docker.
+
+## Repository layout
+
+```
+backend/
+  Hackathon.slnx
+  Directory.Build.props          shared settings: net10.0, nullable, warnings as errors
+  src/
+    Hackathon.Domain/            entities, value objects, domain rules; no dependencies
+    Hackathon.Application/       use cases, interfaces (ports), DTOs; depends on Domain only
+    Hackathon.Infrastructure/    EF Core + Npgsql, external services; implements Application interfaces
+    Hackathon.Api/               HTTP endpoints, DI composition root; references Application + Infrastructure
+  tests/
+    Hackathon.UnitTests/         xUnit tests for Domain and Application
+frontend/                        Angular app (project name `web`)
+  src/app/
+    core/                        singletons: API services, interceptors, guards
+    shared/                      reusable components, pipes, directives
+    features/<feature>/          one folder per feature, lazy loaded from app.routes.ts
+docker-compose.yml               db + api + web
+.env.example                     copy to .env; ports and DB credentials
+```
+
+## Architecture rules
+
+- Dependencies point inward only: Api → Infrastructure → Application → Domain. Domain never references any other project or framework package.
+- Application defines interfaces (for example `IUserRepository`); Infrastructure implements them. The Api never talks to `AppDbContext` directly.
+- Each layer registers its own services in its `DependencyInjection.cs` (`AddApplication`, `AddInfrastructure`).
+- EF Core entity configuration lives in `Infrastructure/Persistence/Configurations` as `IEntityTypeConfiguration<T>` classes; `AppDbContext` picks them up automatically.
+- All HTTP endpoints sit under `/api`. `/health` is the health check, including the DB connection.
+- Frontend: standalone components, signals, `inject()`; HTTP calls only through services in `core/`, always to a relative `/api/...` URL (the dev proxy or nginx forwards them).
+- Package versions are pinned exactly. Stay on .NET 10 (LTS) packages; 11.x packages do not support net10.0.
+
+## Commands
+
+Full stack in Docker (from repo root, after `cp .env.example .env`):
+
+```
+docker compose up -d --build     # web http://localhost:4200, api http://localhost:5080, db localhost:5432
+docker compose down              # add -v to also delete DB data
+```
+
+Local development:
+
+```
+cd backend && dotnet build Hackathon.slnx && dotnet test Hackathon.slnx
+cd backend && dotnet run --project src/Hackathon.Api          # http://localhost:5080
+cd frontend && npm install && npm start                       # http://localhost:4200, proxies /api to :5080
+cd frontend && npm run build && npx ng test --watch=false
+```
+
+Run `docker compose up -d db` to start only Postgres for local development. Angular 22 needs Node.js ≥ 22.22.3 or ≥ 24.15.0.
+
+Port 5000 is avoided on purpose: macOS AirPlay Receiver uses it.
+
+## Git workflow
+
+- `main`: production, deployed from here.
+- `integration`: shared branch; personal work is merged here first via pull request.
+- `develop/<name>`: personal branches (`develop/martin`, `develop/markus`). There is no plain `develop` branch; Git cannot hold `develop` next to `develop/<name>`.
+
+## Rules for Claude
+
+- **No attribution in commits or pull requests.** Never add `Co-Authored-By`, "Generated with Claude Code" or any other AI or tool credit to commit messages, PR titles or PR descriptions.
+- **Ask before every push.** Commit locally when asked, but always ask for confirmation before `git push`, including force pushes and pushing new branches.
+- **No history comments in code.** Do not write comments about who changed something, when, or what it used to be (`// fixed by…`, `// changed from X to Y`, `// added for ticket…`, `// removed old logic`). That belongs in Git history.
+- **Comments only explain meaning.** Write a comment only when the code cannot say it by itself: why a decision was made, a non-obvious business rule, a constraint. Prefer clear names over comments.
+- Before finishing a change, build and run the tests for the side you touched (backend and/or frontend).
+- Never commit `.env` or any secrets.
