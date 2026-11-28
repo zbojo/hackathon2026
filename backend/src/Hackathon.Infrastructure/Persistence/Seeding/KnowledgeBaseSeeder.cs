@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using Hackathon.Domain.KnowledgeBase;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -7,7 +9,10 @@ using NpgsqlTypes;
 
 namespace Hackathon.Infrastructure.Persistence.Seeding;
 
-/// <summary>Loads the drug knowledge base from data/seed and data/curated into an empty database using PostgreSQL COPY.</summary>
+/// <summary>
+/// Loads the drug knowledge base from data/seed and data/curated using PostgreSQL COPY.
+/// Reloads everything when the files change and does nothing otherwise, so restarts stay fast.
+/// </summary>
 internal sealed class KnowledgeBaseSeeder(AppDbContext db, IOptions<DataOptions> options, ILogger<KnowledgeBaseSeeder> logger)
 {
     private string SeedFile(string name) => Path.Combine(options.Value.Directory, "seed", name);
@@ -15,7 +20,9 @@ internal sealed class KnowledgeBaseSeeder(AppDbContext db, IOptions<DataOptions>
 
     public async Task SeedAsync(CancellationToken cancellationToken)
     {
-        if (await db.Drugs.AnyAsync(cancellationToken))
+        var fingerprint = await SeedFingerprintAsync(cancellationToken);
+        var state = await db.Set<SeedState>().FirstOrDefaultAsync(cancellationToken);
+        if (state?.Fingerprint == fingerprint)
         {
             return;
         }
@@ -23,7 +30,11 @@ internal sealed class KnowledgeBaseSeeder(AppDbContext db, IOptions<DataOptions>
         logger.LogInformation("Seeding the drug knowledge base from {Directory}", options.Value.Directory);
         var connection = (NpgsqlConnection)db.Database.GetDbConnection();
         await db.Database.OpenConnectionAsync(cancellationToken);
-        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+
+        await db.Database.ExecuteSqlRawAsync(
+            "TRUNCATE drugs, effects, drug_effects, drug_indications, drug_interactions, toxidromes, unreported_substances RESTART IDENTITY",
+            cancellationToken);
 
         await CopyAsync(connection, "drugs (id, name, atc_codes, anticholinergic_burden)", SeedFile("drugs.csv.gz"), cancellationToken,
             r => [
@@ -57,7 +68,33 @@ internal sealed class KnowledgeBaseSeeder(AppDbContext db, IOptions<DataOptions>
                 Text(r["mechanism"]), Text(r["question"]), Text(r["reference"]),
             ]);
 
+        if (state is null)
+        {
+            db.Add(new SeedState { Fingerprint = fingerprint });
+        }
+        else
+        {
+            state.Fingerprint = fingerprint;
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+    }
+
+    private async Task<string> SeedFingerprintAsync(CancellationToken cancellationToken)
+    {
+        var files = Directory.EnumerateFiles(Path.Combine(options.Value.Directory, "seed"))
+            .Concat(Directory.EnumerateFiles(Path.Combine(options.Value.Directory, "curated"), "*.csv"))
+            .Order(StringComparer.Ordinal);
+
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (var file in files)
+        {
+            hash.AppendData(Encoding.UTF8.GetBytes(Path.GetFileName(file)));
+            hash.AppendData(await File.ReadAllBytesAsync(file, cancellationToken));
+        }
+
+        return Convert.ToHexString(hash.GetHashAndReset());
     }
 
     private static (object Value, NpgsqlDbType Type) Text(string value) => (value, NpgsqlDbType.Text);

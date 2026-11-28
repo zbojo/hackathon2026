@@ -234,6 +234,22 @@ namespace Hackathon.Infrastructure.Persistence.Migrations
                     b.ToTable("unreported_substances", (string)null);
                 });
 
+            modelBuilder.Entity("Hackathon.Infrastructure.Persistence.Seeding.SeedState", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("fingerprint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("seed_state", (string)null);
+                });
+
             modelBuilder.Entity("Hackathon.Domain.Cases.PatientCase", b =>
                 {
                     b.OwnsMany("Hackathon.Domain.Cases.ClinicalEvent", "Events", b1 =>

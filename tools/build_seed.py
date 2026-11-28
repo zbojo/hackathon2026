@@ -67,6 +67,7 @@ def write_csv(name: str, header: list[str], rows) -> int:
 
 
 def build() -> None:
+    validate_curated_shape()
     stitch_to_drug = {row[0]: drug_id(row[1]) for row in read_tsv("drug_names.tsv")}
     drug_names = {drug_id(row[1]): row[1] for row in read_tsv("drug_names.tsv")}
 
@@ -129,6 +130,15 @@ def build() -> None:
     write_csv("drug_indications.csv.gz", ["drug_id", "effect_cui"], indications)
     write_csv("interactions.csv.gz", ["drug_a", "drug_b", "level"],
               [(a, b, level_names[level]) for (a, b), level in interactions.items()])
+
+
+def validate_curated_shape() -> None:
+    for path in sorted(CURATED.glob("*.csv")):
+        with open(path, encoding="utf-8", newline="") as handle:
+            rows = list(csv.reader(handle))
+        bad = [number for number, row in enumerate(rows, start=1) if len(row) != len(rows[0])]
+        if bad:
+            sys.exit(f"{path.name}: rows {bad} do not have {len(rows[0])} columns (quote fields that contain commas)")
 
 
 def validate_curated_terms(known_terms: set[str]) -> None:

@@ -25,6 +25,7 @@ public static class DependencyInjection
         services.AddScoped<DemoCaseLoader>();
 
         services.AddScoped<IKnowledgeBaseReader, KnowledgeBaseReader>();
+        services.AddScoped<IKnowledgeBaseSearch, KnowledgeBaseSearch>();
         services.AddScoped<ICaseRepository, CaseRepository>();
 
         return services;
